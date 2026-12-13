@@ -62,6 +62,17 @@
     letter-spacing: 1px; padding-left: 10px; border-left: 3px solid var(--primary);
   }
   .group-head:first-child { margin-top: 0; }
+  .archive-box { margin-top: 24px; }
+  .archive-head {
+    cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px;
+    margin: 0; padding: 11px 14px; border-radius: 12px;
+    background: var(--primary-soft); color: var(--muted);
+    font-size: 13px; font-weight: 700; letter-spacing: 1px;
+  }
+  .archive-head::-webkit-details-marker { display: none; }
+  .archive-head::before { content: "▸"; font-size: 14px; transition: transform .2s; }
+  .archive-box[open] .archive-head::before { transform: rotate(90deg); }
+  .archive-items { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
   .todo {
     background: var(--card); border: 1px solid var(--border); border-radius: 14px;
     padding: 14px 16px; display: flex; align-items: flex-start; gap: 12px;
@@ -829,33 +840,60 @@
     parent.appendChild(row);
   }
 
+  let archiveOpen = false; // 归档区展开状态，跨重绘保持
   function render() {
     try {
       const list = document.getElementById("list");
       list.textContent = "";
       let shownCount = 0;
-      CATS.forEach(cat => {
-        const items = todos.filter(t =>
-          (t.cat || "other") === cat.key &&
-          (filter === "all" ? true : filter === "done" ? t.done : !t.done)
-        );
-        if (items.length === 0) return;
-        shownCount += items.length;
-        const open = items.filter(t => !t.done).length;
-        const head = document.createElement("div");
-        head.className = "group-head";
-        head.textContent = cat.name + "（" + open + "/" + items.length + " 未完成）";
-        list.appendChild(head);
-        items.forEach(function (t) { appendTodoNode(list, t); });
-      });
+      const openTodos = todos.filter(t => !t.done);
+      const doneTodos = todos.filter(t => t.done);
+
+      // 主区：每个分组只渲染未完成项；分组标题显示 未完成数/该组总数
+      if (filter !== "done") {
+        CATS.forEach(cat => {
+          const catAll = todos.filter(t => (t.cat || "other") === cat.key);
+          const items = catAll.filter(t => !t.done);
+          if (items.length === 0) return;
+          shownCount += items.length;
+          const head = document.createElement("div");
+          head.className = "group-head";
+          head.textContent = cat.name + "（" + items.length + "/" + catAll.length + " 未完成）";
+          list.appendChild(head);
+          items.forEach(function (t) { appendTodoNode(list, t); });
+        });
+      }
+
+      // 归档区：已完成任务统一沉底、默认折叠；"已完成"筛选时强制展开
+      if (filter !== "open" && doneTodos.length > 0) {
+        shownCount += doneTodos.length;
+        const box = document.createElement("details");
+        box.className = "archive-box";
+        if (filter === "done" || archiveOpen) box.open = true;
+        const head = document.createElement("summary");
+        head.className = "archive-head";
+        head.textContent = "🗄 已归档（" + doneTodos.length + "）· 点击展开查看";
+        head.addEventListener("click", function () {
+          setTimeout(function () { archiveOpen = box.open; }, 0);
+        });
+        box.appendChild(head);
+        const itemsWrap = document.createElement("div");
+        itemsWrap.className = "archive-items";
+        doneTodos.forEach(function (t) { appendTodoNode(itemsWrap, t); });
+        box.appendChild(itemsWrap);
+        list.appendChild(box);
+      }
+
       if (shownCount === 0) {
         const empty = document.createElement("div");
         empty.className = "empty";
-        empty.textContent = "暂无待办，添加一条开始记录吧 ✨";
+        empty.textContent = filter === "done"
+          ? "还没有已完成的任务，勾选后会自动沉入归档区 ✨"
+          : "暂无待办，添加一条开始记录吧 ✨";
         list.appendChild(empty);
       }
-      document.getElementById("statOpen").textContent = todos.filter(t => !t.done).length;
-      document.getElementById("statDone").textContent = todos.filter(t => t.done).length;
+      document.getElementById("statOpen").textContent = openTodos.length;
+      document.getElementById("statDone").textContent = doneTodos.length;
     } catch (e) {
       console.error("渲染失败，已保留静态清单：", e);
     }
