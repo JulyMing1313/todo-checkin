@@ -1,0 +1,45 @@
+{
+  "说明": "资料库「考公参考资料」文件夹的本地备份基线。同步时按 node_id 拉取或覆盖，链接保持不变。",
+  "space_id": "y2a1hS6qe9Hor7EJWdTgA0",
+  "folder_node_id": "nv3H6ExVoLnTUtZFZy9Xm0",
+  "folder_url": "https://www.workbuddy.cn/space/d/nv3H6ExVoLnTUtZFZy9Xm0",
+  "local_dir": "./考公参考资料",
+  "updated": "2026-12-13",
+  "files": [
+    {
+      "name": "大作文模版总结.docx",
+      "node_id": "T23duc8mOVXwMwn5Rzkidb",
+      "url": "https://www.workbuddy.cn/space/d/T23duc8mOVXwMwn5Rzkidb",
+      "sha256": "71fa4d2547ae4fbc98ce3c8ec2ae7bd53437172d13a3f54e4a330b99a24fe3ad",
+      "size": 383822
+    },
+    {
+      "name": "公文的格式及范例展示.docx",
+      "node_id": "zyWcNF7Z3ZmcjdBN2CQaxF",
+      "url": "https://www.workbuddy.cn/space/d/zyWcNF7Z3ZmcjdBN2CQaxF",
+      "sha256": "86f114baacc8bd71292dff27b970b7c8d1a69f46b8ebdcec83a987310d61d88f",
+      "size": 87927
+    },
+    {
+      "name": "27小黑老师-冲刺课-政治理论5笔记(时政).pdf",
+      "node_id": "KsBUlydmA5gEX4alG9p7dP",
+      "url": "https://www.workbuddy.cn/space/d/KsBUlydmA5gEX4alG9p7dP",
+      "sha256": "db7566881dd5063c9da4b6c90163fcff12168eb7c76662de0f35ea99abce6f0c",
+      "size": 7267766
+    },
+    {
+      "name": "小黑老师-2026年20届5中全会专题笔记(全).pdf",
+      "node_id": "WqvwagXjowhjCr6iumTXlC",
+      "url": "https://www.workbuddy.cn/space/d/WqvwagXjowhjCr6iumTXlC",
+      "sha256": "70997274fa4e2fa5b21fe852b92306d0038c60a5ca5b6deaef4e80c55a2c2d6f",
+      "size": 3115606
+    },
+    {
+      "name": "小黑老师-2026年长征90周年专题笔记(全).pdf",
+      "node_id": "pRvAgkzEA9UfgCain8Xyah",
+      "url": "https://www.workbuddy.cn/space/d/pRvAgkzEA9UfgCain8Xyah",
+      "sha256": "56f1378f8a108ca9d6e763344f0fbdd876b0c86f1c84b8b907e12911b8bf0ca6",
+      "size": 3757842
+    }
+  ]
+}
