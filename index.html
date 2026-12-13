@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html data-page-node-id="dVstAN1XL7ZK0pJPUEOJ5B" lang="zh-CN">
+<head data-page-node-id="Uw1XWfbAcU8lLoZqb02fLZ">
+<script data-page-node-id="SNF3iAJPHFiYTCjyhsD1vV" src="/page/page_comm/inject.js"></script>
+<meta data-page-node-id="JJlBaSneHrpsg9x2iyWhHM" charset="UTF-8">
+<meta data-page-node-id="9UVsuMiN97nYThtPYLOXas" content="width=device-width, initial-scale=1.0" name="viewport">
+<title data-page-node-id="dDcdMi9BXyT3pS3p50A887" data-pnid-children="6p443CzisJfw254BiKYbqe">我的待办</title>
+<style data-page-node-id="cQHadlKoWrG8Oy15GEwj6J" data-pnid-children="EbxR00k7RdFOUdhtOiFAPU">
+  :root {
+    --bg: #f5f6fa;
+    --card: #ffffff;
+    --primary: #4f6ef7;
+    --primary-soft: #eef1fe;
+    --text: #2b2f3a;
+    --muted: #8a90a0;
+    --done: #b8bcc8;
+    --border: #e6e8ef;
+    --red: #f0616d;
+    --tag-bg: #eef1fe;
+    --tag-text: #4f6ef7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 40px 16px;
+  }
+  .container { max-width: 680px; margin: 0 auto; }
+  header { margin-bottom: 24px; }
+  h1 { font-size: 26px; font-weight: 700; letter-spacing: 1px; }
+  .subtitle { color: var(--muted); font-size: 13px; margin-top: 6px; }
+  .stats { display: flex; gap: 12px; margin-top: 14px; }
+  .stat {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 16px; font-size: 13px; color: var(--muted);
+  }
+  .stat b { color: var(--primary); font-size: 16px; margin-left: 4px; }
+  .add-box {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px; display: flex; gap: 10px; margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(30,40,80,.05);
+  }
+  .add-box input[type="text"] {
+    flex: 1; border: none; outline: none; font-size: 15px; background: transparent; color: var(--text);
+  }
+  .add-box button {
+    background: var(--primary); color: #fff; border: none; border-radius: 8px;
+    padding: 8px 20px; font-size: 14px; cursor: pointer;
+  }
+  .add-box button:hover { opacity: .9; }
+  .filters { display: flex; gap: 8px; margin-bottom: 14px; }
+  .filters button {
+    background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+    padding: 5px 16px; font-size: 13px; color: var(--muted); cursor: pointer;
+  }
+  .filters button.active { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+  .todo-list { display: flex; flex-direction: column; gap: 10px; }
+  .group-head {
+    margin: 20px 0 2px; font-size: 13px; font-weight: 700; color: var(--muted);
+    letter-spacing: 1px; padding-left: 10px; border-left: 3px solid var(--primary);
+  }
+  .group-head:first-child { margin-top: 0; }
+  .todo {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px 16px; display: flex; align-items: flex-start; gap: 12px;
+    box-shadow: 0 2px 8px rgba(30,40,80,.04);
+    transition: opacity .2s;
+  }
+  .todo.done { opacity: .55; }
+  .todo input[type="checkbox"] {
+    width: 20px; height: 20px; margin-top: 2px; cursor: pointer; accent-color: var(--primary); flex-shrink: 0;
+  }
+  .todo-body { flex: 1; }
+  .todo-title { font-size: 15px; line-height: 1.5; word-break: break-all; }
+  .todo.done .todo-title { text-decoration: line-through; color: var(--done); }
+  .todo-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
+  .tag {
+    background: var(--tag-bg); color: var(--tag-text); font-size: 12px;
+    padding: 2px 10px; border-radius: 12px;
+  }
+  .tag.warn { background: #fdeef0; color: var(--red); }
+  .time { color: var(--muted); font-size: 12px; }
+  .todo-actions { display: flex; gap: 8px; flex-shrink: 0; }
+  .icon-btn {
+    background: none; border: none; cursor: pointer; font-size: 15px;
+    color: var(--muted); padding: 2px 4px;
+  }
+  .icon-btn:hover { color: var(--primary); }
+  .empty {
+    text-align: center; color: var(--muted); padding: 50px 0; font-size: 14px;
+  }
+  .mark {
+    background: linear-gradient(135deg, #f0f3ff, #fdf3f3);
+    border: 1px dashed #b9c4f5;
+  }
+  .habit-entry {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: linear-gradient(135deg, #eaf6ee, #f4fbf6);
+    border: 1px solid #cbe6d4; border-radius: 14px; padding: 14px 18px;
+    margin-bottom: 20px; text-decoration: none; color: var(--text);
+    box-shadow: 0 2px 8px rgba(40,70,50,.05);
+  }
+  .habit-entry:hover { border-color: var(--primary); }
+  .habit-entry .he-title { font-size: 15px; font-weight: 700; }
+  .habit-entry .he-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .habit-entry .he-go { font-size: 14px; color: var(--primary); font-weight: 600; white-space: nowrap; }
+  footer { margin-top: 30px; text-align: center; color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body data-page-node-id="XKlnHW4HBjo6XPNGnTPVK2">
+<div data-page-node-id="9pJELkDbOGODxwgWH2NOqk" class="container">
+  <header data-page-node-id="6AyiD3wZYSQWKMog8WKMKP">
+    <h1 data-page-node-id="T7QyNKs1n3MP2oaB8uyzSJ"><!--pnid:6CGOIgrQT3j60xwLIsJEIR-->📝 我的待办</h1>
+    <div data-page-node-id="m4zpdhGtfasaPgCgbKzj5L" class="subtitle"><!--pnid:tPKqkmgcUbzihblNObuJfl-->独立待办记录项目 · 数据保存在云端，任何时间打开都在</div>
+    <div data-page-node-id="Dfy3DFI5LKfX4nkiXhSQ4p" class="stats">
+      <div data-page-node-id="24boz9asf2cZG9dCsbnGyb" class="stat"><!--pnid:AY9RKAkeql9Ms2aDiL3Ws5-->待完成<b data-page-node-id="qsVVD60EUL8oUJqcnXfBiS" data-sp-bindable="database" data-sp-database-id="BSCWDYq2LdCjZfaWuHx5PQ" id="statOpen"><!--pnid:6QXfARd6SBJWVXlrP73dso-->11</b></div>
+      <div data-page-node-id="kuUKwV9mvveZ4IxZrbTZ3m" class="stat"><!--pnid:lWoG7OjHcmVh1avLy1jyRW-->已完成<b data-page-node-id="vGNVIa3aZBY5wnmsahzV6l" data-sp-bindable="database" data-sp-database-id="BSCWDYq2LdCjZfaWuHx5PQ" id="statDone"><!--pnid:icF4nC8uiTEaDPU0rYRjOq-->0</b>
+      <span data-page-node-id="S7U57mGbUmOwLblY1CuJFo" id="dbStatus" style="font-size:12px; color:#d98b4a; margin-left:8px"></span></div>
+    </div>
+  </header>
+
+  <div data-page-node-id="mpYgmm4BWuylrcH5haBD5n" class="add-box">
+    <input data-page-node-id="ICIi9iMhHTXBsNCDEDmTb3" id="input" placeholder="添加新待办…（回车确认）" type="text">
+    <button data-page-node-id="7vaXTCzDn2MSiHUo7AKfq7" onclick="addTodo()"><!--pnid:EbmtZlASgwq3jd6Bmd1ZIe-->添加</button>
+  </div>
+
+  <a data-page-node-id="84SC6y3cdLiHpm7HV9vMfv" class="habit-entry" href="https://www.workbuddy.cn/space/d/AT9mXt6pauqnEhiD5VnDOL">
+    <div data-page-node-id="A1kQ4KOahAIzWeBs6LBoPf">
+      <div data-page-node-id="nOGWELGx1xrQAK1DCVcO1h" class="he-title"><!--pnid:qsSzpM1aQgUXaTz9jsYvXX-->🌳 早睡早起打卡</div>
+      <div data-page-node-id="xEHdUxFX0BaSfi0qb4R5uJ" class="he-sub"><!--pnid:P1Ybh6oiKADe23zyWLF49U-->00:45 前入睡 · 09:30 前起床，达标点亮小树</div>
+    </div>
+    <div data-page-node-id="r7PmHgPZ77Wlsap4yLpHIj" class="he-go"><!--pnid:QIBZY3q5lwsGsY9Rlqg0uM-->去打卡 →</div>
+  </a>
+
+  <div data-page-node-id="qZ2e3ymWu0ObvDsDPJnTif" class="filters">
+    <button data-page-node-id="IypK4F12Fzgx0l1wFECD2P" class="active" data-f="all" onclick="setFilter('all', this)"><!--pnid:wwMOrd2SaThxjFkH8iyFeK-->全部</button>
+    <button data-page-node-id="9CyGZ4eB5B9h6HdaLulGxs" data-f="open" onclick="setFilter('open', this)"><!--pnid:NIJhSPXRlxCazWyFN07eVr-->待完成</button>
+    <button data-page-node-id="5SOPyiIRRmBG39ebtRHnYi" data-f="done" onclick="setFilter('done', this)"><!--pnid:f3kAC4Hn6xWZNCmbiChIR1-->已完成</button>
+  </div>
+
+  <!--pnid:uKKbVH1ZrWdbV8hSnLu3ny--><!-- 静态内容：即使脚本被禁用/未执行，也能正常看到全部分类与事项；脚本运行后会按云端数据重绘 -->
+  <div data-page-node-id="kBl4x5KOr8e7vHVuoFhy2Y" class="todo-list" data-sp-bindable="database" data-sp-database-id="BSCWDYq2LdCjZfaWuHx5PQ" id="list">
+    <div data-page-node-id="1JUitIkarhxY6KVPUwmIXy" class="group-head"><!--pnid:nF8zmgnC2g8Q5tS4ryIRkR-->💼 求职（本阶段主线）（4/4 未完成）</div>
+    <div data-page-node-id="l43DcfnuneVD8wzHddNGHm" class="todo mark">
+      <input data-page-node-id="OFwF7lEZydjDbJoRPj8Mni" type="checkbox">
+      <div data-page-node-id="pFF74KgSmdI057ZUgG8Xlu" class="todo-body">
+        <div data-page-node-id="uuzHCFz9UE2txcIvhW0fdj" class="todo-title"><!--pnid:prt2r3N5HplKpQLLROnC1l-->mark12：更新简历（求职第一步，优先启动）</div>
+        <div data-page-node-id="UsQThuJfQLwOi25FjHf7zt" class="todo-meta">
+          <span data-page-node-id="DzYvImBZjjS51xgbDuAxDd" class="tag"><!--pnid:rcCx0PoqPVrJFjuFqkQqRp-->求职准备</span>
+          <span data-page-node-id="F2hlb9uY6ekmmRwbspP9PJ" class="tag warn"><!--pnid:vr1leH3moLjjLfWI10oKHr-->⏳ 立即启动 · 预计 1-2 周完成</span>
+          <span data-page-node-id="CdG7Fw0rd3K6stURAYIgcR" class="time"><!--pnid:8VaZrcROqkI33BROhdD526-->创建于 2026-12-08</span>
+        </div>
+      </div>
+    </div>
+    <div data-page-node-id="o8RrHgLnzpcXux15YRFqar" class="todo">
+      <input data-page-node-id="zosIdmobzVDvdQfECbR6Rf" type="checkbox">
+      <div data-page-node-id="e3yHP2IWbcToHWqMG2wCTq" class="todo-body">
+        <div data-page-node-id="sRqoqQ0xXG1veacWatN264" class="todo-title"><!--pnid:ZOarEy2oNSYs1HawOE127S-->mark13：招聘网站筛选在招岗位，准备投递</div>
+        <div data-page-node-id="6ydN6FqJj8jSn5X3ggu74M" class="todo-meta">
+          <span data-page-node-id="FtfkfS9QpsJLmYZYNqdHkZ" class="tag"><!--pnid:DfIrKISDRXueYJdysyzl7o-->求职准备</span>
+          <span data-page-node-id="zwgWBOnqvWivq3856IAoLW" class="tag warn"><!--pnid:9zls1SywxvLE92GTFW6AqM-->⏳ 与简历同步 · 不限数据分析岗，多看其他可能</span>
+          <span data-page-node-id="p9OJdwQUfbOOK4Nqq8gzdt" class="time"><!--pnid:CZUpu0w23Cc9C7ejtBzJIz-->创建于 2026-12-08</span>
+        </div>
+      </div>
+    </div>
+    <div data-page-node-id="3oOFLvCkzeIOOo34Df88dv" class="todo">
+      <input data-page-node-id="Z0foToODhVgTWd2zo6cd0m" type="checkbox">
+      <div data-page-node-id="rGn8k68qRsFdVtl2NaVzPU" class="todo-body">
+        <div data-page-node-id="APjbpcbfPTUofOoF2CNbcu" class="todo-title"><!--pnid:UtZ3twVD6cVgSrx3lF6LZJ-->mark14：投递计划——按优先级分批投递，记录进度</div>
+        <div data-page-node-id="WK13RYlexhILoVCCnVbFaQ" class="todo-meta">
+          <span data-page-node-id="r7S505F1Zq4H1d7GvBj09I" class="tag"><!--pnid:JXZxefUXL6OFbdtebxzSiU-->求职执行</span>
+          <span data-page-node-id="rp25QC9xSaeBABIAItXWsC" class="tag warn"><!--pnid:KYVxCSc2qVJn7iBsjZ4uNn-->⏳ 现在启动</span>
+          <span data-page-node-id="4IwX7gnsUmsUmSfoWXDmJs" class="time"><!--pnid:L28UYmL02CDcSxe5fCHRMn-->创建于 2026-12-08</span>
+        </div>
+      </div>
+    </div>
+    <div data-page-node-id="nexOqjIydXMJfiyKoJxLS9" class="todo">
+      <input data-page-node-id="LgXvmRI1Czs6iTi7c97aD2" type="checkbox">
+      <div data-page-node-id="ifTwbz0TJyOwmCODtq8rrB" class="todo-body">
+        <div data-page-node-id="kp5bA53Tff0eoveODHHCQj" class="todo-title"><!--pnid:KC7pAxJocVXu7JqqV9wQwQ-->mark15：面试准备——常见题型、项目深挖、行为面试（STAR）练习</div>
+        <div data-page-node-id="flHk7iEPRmBeD8jFezfdcw" class="todo-meta">
+          <span data-page-node-id="E1HHd7dL6dYI5fIhr3i364" class="tag"><!--pnid:nmw43vdNrSDiWX3grvwmXh-->求职准备</span>
+          <span data-page-node-id="UtwqbQNw3tL570LL3wkVQC" class="tag warn"><!--pnid:iM44Jn1xDrXvVNCP8TrvsC-->⏳ 现在启动</span>
+          <span data-page-node-id="ld2TRn7WPDXCz6EgZ9KrgU" class="time"><!--pnid:obhaM79ztKNYUnENxSKwln-->创建于 2026-12-08</span>
+        </div>
+      </div>
+    </div>
+    <div data-page-node-id="mflLpFigQcquCjM5cW0BHC" class="group-head"><!--pnid:jlgeLIB2MhXBYIcmy09KGr-->🤖 AI 与技术成长</div>
+    <div data-page-node-id="QU7cAnGSqDBrNSvBdn1Oll" class="todo mark">
+      <input data-page-node-id="pfXAJAMrNmJbKsLCdPmqvT" type="checkbox">
+      <div data-page-node-id="b1LTSm6O1NVIhzS3aOSEWI" class="todo-body">
+        <div data-page-node-id="omSvOHlP1MpdfsH9jxDlBu" class="todo-title"><!--pnid:JRk1IyoxSu9XBRlFu7x4Gl-->mark1：复盘 2 个 AI 项目的方法论，总结可改进之处</div>
+        <div data-page-node-id="R6vWGjOD4U8OTrZrKFBS9X" class="todo-meta">
+          <span data-page-node-id="m8etqf7vAwVpX9qKXbxKIh" class="tag"><!--pnid:QdmHnlr23AZEbD4SUdgPqb-->AI 项目复盘 · 求职转型关键</span>
+          <span data-page-node-id="8kxCfPM4GJdf2sQz1mM4fI" class="tag warn"><!--pnid:LNfrbFQldGePf2dCLyZpg3-->⏳ 现在启动 · 复盘产出转简历与面试素材</span>
+          <span data-page-node-id="5jfu3QKCWmLQgvoLKAgPJd" class="time"><!--pnid:GCwoNCCdFJQgIKGKq0dWPl-->创建于 2026-11-26</span>
+        </div>
+      </div>
+    </div>
+    <div data-page-node-id="aqZ2OKWPEH4tdAUMJ8lDMv" class="todo">
+      <input data-page-node-id="vWnkdKwt5fDLMu2XcdcYZg" type="checkbox">
+      <div data-page-node-id="VrlfOhbwtnBGo5MRXwdCkB" class="todo-body">
+        <div data-page-node-id="STkiwHD21aJfpfMf8wDIO9" class="todo-title"><!--pnid:yygWJYEDpDB8ECvZ2dXSGZ-->mark5：看完新买的深度学习、机器学习书</div>
+        <div data-page-node-id="2Ea8vdUUiZ4y9QF3eFVm6q" class="todo-meta">
+          <span data-page-node-id="jgaATWpDWO7EKsRtUUrrLh" class="tag"><!--pnid:ljKkJphOfW88cZzW7ScLme-->技术学习</span>
+          <span data-page-node-id="HCIEPJGXfbOmP0Okmhhjfm" class="tag"><!--pnid:e8oNmEz0TW17Mu3F5PWT7k-->⏳ 现在开始，替代公务员备考资料，保持学习强度</span>
+          <span data-page-node-id="Pm244WKaUDA8Vfg0FAVb1i" class="time"><!--pnid:ptdrwOGspgJrKaAo17HT2Q-->创建于 2026-11-26</span>
+        </div>
+      </div>
+    </div>
+    <div data-page-node-id="HvPl6QeBx3AwKdSwrjJ1Sr" class="todo">
+      <input data-page-node-id="nLzHTULqZkYlVYSxhIoaAL" type="checkbox">
+      <div data-page-node-id="6o3eJr5dK0vXtNwa7HVsdY" class="todo-body">
+        <div data-page-node-id="aYlRBXr8cTILFiG50NduWu" class="todo-title"><!--pnid:r1UxFsCAi67RE5cpayZP2E-->mark6：看完 AB 实验的书</div>
+        <div data-page-node-id="c3GTDkuUfydF41EnVE81lV" class="todo-meta">
+          <span data-page-node-id="KspqnGFPHvSZrA9nluu5ld" class="tag"><!--pnid:IAnKkk7oH9hnEy7akNRjNc-->技术学习</span>
+          <span data-page-node-id="1PlI9bAEGdT9DNuZg6R7ER" class="tag"><!--pnid:KiZwXlCrdlAiIUPUEPnjI3-->⏳ 现在开始，替代公务员备考资料，保持学习强度</span>
+          <span data-page-node-id="nhEKCdGfg1apyLYDnb5T8g" class="time"><!--pnid:HwI8ZvfSetPTuNt43JB4P8-->创建于 2026-11-26</span>
+        </div>
+      </div>
+    </div>
+    <div data-page-node-id="QtaWkrf3R6hmqk3fCPpRke" class="group-head"><!--pnid:JFljmVR3Z8Lr2k2f524rU7-->🎓 公务员考试</div>
+    <div data-page-node-id="qZpyDBxpLzgKQ1Mj3tUVrR" class="todo">
+      <input data-page-node-id="UmL5Ml84b4VAmvn0cKvlFr" type="checkbox">
+      <div data-page-node-id="HAGjCS62db1eJaj0RJ9CFE" class="todo-body">
+        <div data-page-node-id="fD68ZyUHtLbfEcQ8a7ktRN" class="todo-title"><!--pnid:werePaEBBHUxP3PbPwaK6a-->mark7：总结复盘公务员备考历程，为下一次考试制定计划</div>
+        <div data-page-node-id="FqI8HwBUVswbcUhvdnQE9z" class="todo-meta">
+          <span data-page-node-id="1W0RFNJBFThrHZRLc1a8IJ" class="tag"><!--pnid:ceBMdsCZ8ttSI6zv9Xfi0X-->备考复盘</span>
+          <span data-page-node-id="gqJIto0JqPSBWFWCwaGH3H" class="tag"><!--pnid:upeSAnEDomx2761efm3j6Y-->⏳ 本周内完成（12.8–12.14）· 趁热打铁总结</span>
+          <span data-page-node-id="hDPLkoWUyw8aC7Ry1yoVdz" class="time"><!--pnid:iIVB6wC21eIMfQtQ1UqWCk-->创建于 2026-11-26</span>
+        </div>
+      </div>
+    </div>
+    <div data-page-node-id="bJ96VE0WQgfumjG0i0RivI" class="todo">
+      <input data-page-node-id="GGkhN5l89Ofb6RiazyYKd2" type="checkbox">
+      <div data-page-node-id="fkq7sB6NTd5j7GheuUy3g4" class="todo-body">
+        <div data-page-node-id="B9T1qp4E4TSAiBhAE6BQQQ" class="todo-title"><!--pnid:wW7g2Y246K6WnEULtDudS9-->mark8：申论小题准备——看视频课，找提炼要点的方法</div>
+        <div data-page-node-id="X0p47eoNaZAMxqIMcSn68Z" class="todo-meta">
+          <span data-page-node-id="PxOPv7BPfiNB5LfDytvKD3" class="tag"><!--pnid:D3pjqk2OrQOVbPqHeDceIj-->申论备考</span>
+          <span data-page-node-id="d3EtFT8tXfBvoQchiekjQh" class="tag"><!--pnid:CZalgzYoOHzlML13YGqlPX-->⏳ 下一年考试周期</span>
+          <span data-page-node-id="fN20Vp8Nw522EWz9Rcw080" class="time"><!--pnid:ZWEzEiZW3Eo9LWUrAkoo1k-->创建于 2026-11-27</span>
+        </div>
+      </div>
+    </div>
+    <div data-page-node-id="LDrZlfd49taurTY28WpToa" class="todo">
+      <input data-page-node-id="as6AQs5Zjt0UQ27z4U3uIu" type="checkbox">
+      <div data-page-node-id="0EBUUxPYpKySz5TXlLtCGc" class="todo-body">
+        <div data-page-node-id="Tv8MFmG1ZcQDttckSuCJiD" class="todo-title"><!--pnid:n5ZVHlpai7irzZEDsmCoQs-->mark9：政治素养早点准备（提前 6 个月启动？），每天 15 分钟粉笔刷题</div>
+        <div data-page-node-id="CqtfZb1kpZYGjQroxj1UJu" class="todo-meta">
+          <span data-page-node-id="nrshY55xaiMNQB90XH0zLd" class="tag"><!--pnid:8ei7kEOXGEJayyxQcBbD9E-->公基/政治素养</span>
+          <span data-page-node-id="CHAvtjcsYuwY8sar0CEoUw" class="tag"><!--pnid:jAphmY5FUgAcmLkVW3A8cp-->⏳ 考前约 6 个月启动 · 碎片时间随时刷</span>
+          <span data-page-node-id="EKbH6cxiPdRdhjSuq65kKI" class="time"><!--pnid:SowDCXZUSDcgPT9rgAH0wf-->创建于 2026-11-27</span>
+        </div>
+      </div>
+    </div>
+    <div data-page-node-id="2Y1g94HOKuOqxLTdEviSMG" class="todo">
+      <input data-page-node-id="uWnDGBk7xSXXkbnQkpBubH" type="checkbox">
+      <div data-page-node-id="RFOpEcLLF0EJ7BvNN7llAC" class="todo-body">
+        <div data-page-node-id="c9tAll8WZXjoKh5YuWQf7M" class="todo-title"><!--pnid:hbHuZQbRnwqjIczYqw440Q-->mark10：下一次考前不知道要干什么，就看错题</div>
+        <div data-page-node-id="1He1qTl783f9dH1vrxOB6i" class="todo-meta">
+          <span data-page-node-id="afZQd3p59wTQfNarJgHt9D" class="tag"><!--pnid:PrSHJtYlQoK6MBiZYSm5XE-->备考方法</span>
+          <span data-page-node-id="U69oahp8T5cxDgqZBv3J0j" class="tag warn"><!--pnid:fvre6NAKE5xVWdAjOFf4HC-->⏳ 下次考试周期 · 迷茫时的默认动作</span>
+          <span data-page-node-id="cfVAJmDqoWHCrYyBmehROy" class="time"><!--pnid:z2FFaMEcf7VwetdhbeMAmM-->创建于 2026-11-28</span>
+        </div>
+      </div>
+    </div>
+    <div data-page-node-id="FHIFheIXkXVc03OykPk6rp" class="todo">
+      <input data-page-node-id="BJGAptdo0EBs2buxWu0Mhs" type="checkbox">
+      <div data-page-node-id="AiPcaIUeZL6c1n82K6QbIh" class="todo-body">
+        <div data-page-node-id="JKySXIstCJsG3h93LKON24" class="todo-title"><!--pnid:cy1fSstVxZoLHZabSrtUgv-->mark11：申论整理一套自己的万能套话模板</div>
+        <div data-page-node-id="Y7Rvg1k4CiegWIHHh8nE3R" class="todo-meta">
+          <span data-page-node-id="YSooaJrogMyp1PngsuENGn" class="tag"><!--pnid:vsDZ48C4FJLsr9hwvlyiAp-->申论备考</span>
+          <span data-page-node-id="5lzmasVizhCB414p3nKjmm" class="tag"><!--pnid:f9EdCS8okK68WpoOvxL1ql-->⏳ 下次考试周期 · 日常积累整理</span>
+          <span data-page-node-id="P4haP4X9oJmXEXnUKCkYb2" class="time"><!--pnid:bFsFrRS1dtV3M2FtCAxpDq-->创建于 2026-11-28</span>
+        </div>
+      </div>
+    </div>
+    <div data-page-node-id="mAJ7hicX8YGYpy63xtGxyQ" class="group-head"><!--pnid:ez0wBO0nb2MUaD6hlBg5Nn-->💪 健康与作息</div>
+    <div data-page-node-id="NahptW0Qfo9dxR6WWjppA4" class="todo">
+      <input data-page-node-id="3lFBEf2gJl8FrqngXftRXj" type="checkbox">
+      <div data-page-node-id="0MTH3CylrcqQITWpg7QOje" class="todo-body">
+        <div data-page-node-id="Y1fIlY6WklurNGSdn1iWCf" class="todo-title"><!--pnid:e9dlyn6G4ikJ2KlMK78epq-->mark2：游泳健身捡起来，恢复规律训练</div>
+        <div data-page-node-id="QMS2Vo3gdQHYdLGEJqPVeX" class="todo-meta">
+          <span data-page-node-id="9Rq8ACvaX67KKxz8S4elVn" class="tag"><!--pnid:kgV9L4QVPFa0MH8DM1lWUT-->健康运动</span>
+          <span data-page-node-id="1JMBHyAuzF2GVIadmCYp93" class="tag"><!--pnid:I59tkioQSGouDecsh4CIAx-->⏳ 每周1次·近4次周日：12.13→12.27→1.3→1.10（经期周跳过）</span>
+          <span data-page-node-id="X7N514Oj9vTXWXY6vgohLl" class="time"><!--pnid:dO4zlEv9fSyCeiyWf1nvhQ-->创建于 2026-11-26</span>
+        </div>
+      </div>
+    </div>
+    <div data-page-node-id="diaTdy8JapMcKGW8k1ZkLi" class="todo">
+      <input data-page-node-id="ubMimfNnZSj2iqQ9RbbUzU" type="checkbox">
+      <div data-page-node-id="FTocd8uhl6BY8hJd71l0nM" class="todo-body">
+        <div data-page-node-id="Zfxja6BrcMt41urNsHNfPQ" class="todo-title"><!--pnid:sS3S7Mi6TzlVTDkFADZFCF-->mark16：化妆课（剩余 2 次）</div>
+        <div data-page-node-id="01pBdEJdlGW3hxllq4PvWW" class="todo-meta">
+          <span data-page-node-id="wamrEwWOGwPliBE2BAtrkm" class="tag"><!--pnid:F5A0jYwy6ltyLBrPvscfXi-->生活安排 / 技能学习</span>
+          <span data-page-node-id="tapH9iZJr3ZQA46DUeTLxY" class="tag warn"><!--pnid:rZk7fnvzJRORTAi8fyNQKo-->⏳ 12.12 / 12.19 周六上午，各 1 次</span>
+          <span data-page-node-id="mvLiJBslICkd51n5BD73lZ" class="time"><!--pnid:mDqRjfRH1a6NKBZcEt2mjY-->创建于 2026-12-08</span>
+        </div>
+      </div>
+    </div>
+    <div data-page-node-id="DShfFljO67XySGmFyOdNax" class="todo">
+      <input data-page-node-id="4ZjbhckEQK5UJt0aqLfn04" type="checkbox">
+      <div data-page-node-id="zU9FeOmcK3nOOhzUVj6Y48" class="todo-body">
+        <div data-page-node-id="tQqaKwLlVvP5p5Vdw6Wsm5" class="todo-title"><!--pnid:fCqZCZlo6UAME5VVDUVVkt-->mark3：早睡早起的习惯不能破，保持规律作息</div>
+        <div data-page-node-id="DvP4ACfsCls6dn1YaSmIr8" class="todo-meta">
+          <span data-page-node-id="zTTwsjmfygSsl5xFVldrUT" class="tag"><!--pnid:qmxUOZstwjuQsvh5qcAQQf-->习惯养成</span>
+          <span data-page-node-id="JY1GzYeN4vZsZ8P046d7Rn" class="tag"><!--pnid:bJITOZ2tkqZI3VzyLqMfIW-->⏳ 长期坚持</span>
+          <span data-page-node-id="vh7p5do7hQpP9hc818UJRY" class="time"><!--pnid:xNJhpuE4CGzN2AS1SkOaAa-->创建于 2026-11-26</span>
+        </div>
+      </div>
+    </div>
+    <div data-page-node-id="SFoqEGkSGIJSjm4U34fWfP" class="todo">
+      <input data-page-node-id="gAHpStvRLWocHyNHbvwtp1" type="checkbox">
+      <div data-page-node-id="YT6U7BFXoJf2ALZMfjDqN6" class="todo-body">
+        <div data-page-node-id="Md3SAv4XLX1L4fCI4Q7u7c" class="todo-title"><!--pnid:agKaFmqvxvgDWzMYw5gVSE-->mark4：体重管理，争取降到 53kg</div>
+        <div data-page-node-id="e2ezsfJJtX7CNu4gdSJR3z" class="todo-meta">
+          <span data-page-node-id="zGOrSVqFQDWQsz8dX4UQ1C" class="tag"><!--pnid:1wvw1uZCPSadVpj7PmQQDw-->健康目标</span>
+          <span data-page-node-id="coayKXU5mCAsIUKMNGPFwh" class="tag"><!--pnid:WEuzBvhlOMafFHtA4X58Gb-->⏳ 配合运动 + 规律作息</span>
+          <span data-page-node-id="U3HBOQ9iQ4qGa69NM6WXU8" class="time"><!--pnid:JERU7868BerrL5WHGzV7CK-->创建于 2026-11-26</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer data-page-node-id="souBjgUcBsN8rpUhlNYvUz"><!--pnid:exTw7dG4CXctCMd2KuN8GT-->
+    待办项目 · 创建于 2026-11-26 ·
+    <a data-page-node-id="RQzutOWSqRJePELWfmmZN8" href="javascript:void(0)" id="resetBtn" style="color:var(--muted); text-decoration:underline"><!--pnid:K6l8REQhBmiejKKknvyx85-->恢复默认清单</a>
+  </footer>
+</div>
+
+<script data-page-node-id="BbC0uUVikxAJaecMOvFGDC" data-pnid-children="NBYYHLfWVK5macp8sk5IbS">
+
+  const DATABASE_ID = "BSCWDYq2LdCjZfaWuHx5PQ";
+  const LEGACY_KEY = "todo_project_v8";
+  const DRAFT_KEY = "todo_draft_v1";
+  const ROW_KEY = "main";
+  const CATS = [
+    { key: "job", name: "💼 求职（本阶段主线）" },
+    { key: "ai", name: "🤖 AI 与技术成长" },
+    { key: "exam", name: "🎓 公务员考试" },
+    { key: "health", name: "💪 健康与作息" },
+    { key: "other", name: "📌 其他" }
+  ];
+  const seed = [
+    {
+      id: "mark12", cat: "job", title: "mark12：更新简历（求职第一步，优先启动）",
+      done: false, tag: "求职准备", note: "立即启动 · 预计 1-2 周完成",
+      created: "2026-12-08", important: true
+    },
+    {
+      id: "mark13", cat: "job", title: "mark13：招聘网站筛选在招岗位，准备投递",
+      done: false, tag: "求职准备", note: "与简历同步 · 不限数据分析岗，多看其他可能",
+      created: "2026-12-08", important: false
+    },
+    {
+      id: "mark14", cat: "job", title: "mark14：投递计划——按优先级分批投递，记录进度",
+      done: false, tag: "求职执行", note: "现在启动",
+      created: "2026-12-08", important: false
+    },
+    {
+      id: "mark15", cat: "job", title: "mark15：面试准备——常见题型、项目深挖、行为面试（STAR）练习",
+      done: false, tag: "求职准备", note: "现在启动",
+      created: "2026-12-08", important: false
+    },
+    {
+      id: "mark1", cat: "ai", title: "mark1：复盘 2 个 AI 项目的方法论，总结可改进之处",
+      done: false, tag: "AI 项目复盘 · 求职转型关键",
+      note: "现在启动 · 复盘产出转简历与面试素材",
+      created: "2026-11-26", important: true
+    },
+    {
+      id: "mark5", cat: "ai", title: "mark5：看完新买的深度学习、机器学习书",
+      done: false, tag: "技术学习", note: "现在开始，替代公务员备考资料，保持学习强度",
+      created: "2026-11-26", important: false
+    },
+    {
+      id: "mark6", cat: "ai", title: "mark6：看完 AB 实验的书",
+      done: false, tag: "技术学习", note: "现在开始，替代公务员备考资料，保持学习强度",
+      created: "2026-11-26", important: false
+    },
+    {
+      id: "mark7", cat: "exam", title: "mark7：总结复盘公务员备考历程，为下一次考试制定计划",
+      done: false, tag: "备考复盘", note: "本周内完成（12.8–12.14）· 趁热打铁总结",
+      created: "2026-11-26", important: false
+    },
+    {
+      id: "mark8", cat: "exam", title: "mark8：申论小题准备——看视频课，找提炼要点的方法",
+      done: false, tag: "申论备考", note: "下一年考试周期",
+      created: "2026-11-27", important: false
+    },
+    {
+      id: "mark9", cat: "exam", title: "mark9：政治素养早点准备（提前 6 个月启动？），每天 15 分钟粉笔刷题",
+      done: false, tag: "公基/政治素养", note: "考前约 6 个月启动 · 碎片时间随时刷",
+      created: "2026-11-27", important: false
+    },
+    {
+      id: "mark10", cat: "exam", title: "mark10：下一次考前不知道要干什么，就看错题",
+      done: false, tag: "备考方法", note: "下次考试周期 · 迷茫时的默认动作",
+      created: "2026-11-28", important: true
+    },
+    {
+      id: "mark11", cat: "exam", title: "mark11：申论整理一套自己的万能套话模板",
+      done: false, tag: "申论备考", note: "下次考试周期 · 日常积累整理",
+      created: "2026-11-28", important: false
+    },
+    {
+      id: "mark2", cat: "health", title: "mark2：游泳健身捡起来，恢复规律训练",
+      done: false, tag: "健康运动",
+      note: "每周1次·近4次周日：12.13→12.27→1.3→1.10（经期周跳过）",
+      created: "2026-11-26", important: false
+    },
+    {
+      id: "mark16", cat: "health", title: "mark16：化妆课（剩余 2 次）",
+      done: false, tag: "生活安排 / 技能学习", note: "12.12 / 12.19 周六上午，各 1 次",
+      created: "2026-12-08", important: false
+    },
+    {
+      id: "mark3", cat: "health", title: "mark3：早睡早起的习惯不能破，保持规律作息",
+      done: false, tag: "习惯养成", note: "长期坚持",
+      created: "2026-11-26", important: false
+    },
+    {
+      id: "mark4", cat: "health", title: "mark4：体重管理，争取降到 53kg",
+      done: false, tag: "健康目标", note: "配合运动 + 规律作息",
+      created: "2026-11-26", important: false
+    }
+  ];
+
+  const smart = (typeof window.__SMART_PAGE__ !== "undefined") ? window.__SMART_PAGE__ : null;
+  // ===== 本地模式适配器：普通浏览器直接打开时，用 localStorage 模拟云数据库接口 =====
+  const IS_LOCAL = !(smart && smart.database);
+  const LOCAL_DB_KEY = "todo_state_localdb_v1";
+  function unwrapProps(props) {
+    const out = {};
+    for (const k in props) {
+      if (!Object.prototype.hasOwnProperty.call(props, k)) continue;
+      const v = props[k];
+      if (v && typeof v === "object" && Object.prototype.hasOwnProperty.call(v, "text")) out[k] = v.text;
+      else if (v && typeof v === "object" && Object.prototype.hasOwnProperty.call(v, "checkbox")) out[k] = v.checkbox;
+      else if (v && typeof v === "object" && Object.prototype.hasOwnProperty.call(v, "number")) out[k] = v.number;
+      else out[k] = v;
+    }
+    return out;
+  }
+  const localDb = {
+    _read: function () {
+      try { const r = localStorage.getItem(LOCAL_DB_KEY); return r ? JSON.parse(r) : []; }
+      catch (e) { return []; }
+    },
+    _write: function (rows) {
+      try { localStorage.setItem(LOCAL_DB_KEY, JSON.stringify(rows)); } catch (e) {}
+    },
+    query: function () {
+      const rows = this._read().map(function (x) { return Object.assign({}, x); });
+      return Promise.resolve({ results: rows, hasMore: false, nextCursor: null });
+    },
+    addRecord: function (arg) {
+      const rows = this._read();
+      const row = Object.assign({ _id: "local_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7) }, unwrapProps(arg.properties || {}));
+      rows.push(row); this._write(rows);
+      return Promise.resolve({ id: row._id });
+    },
+    updateRecord: function (arg) {
+      const rows = this._read();
+      const patch = unwrapProps(arg.properties || {});
+      for (let i = 0; i < rows.length; i++) {
+        if (rows[i]._id === arg.recordId) {
+          for (const k in patch) { if (patch.hasOwnProperty(k)) rows[i][k] = patch[k]; }
+          break;
+        }
+      }
+      this._write(rows);
+      return Promise.resolve({ id: arg.recordId });
+    },
+    deleteRecord: function (arg) {
+      const rows = this._read().filter(function (x) { return x._id !== arg.recordId; });
+      this._write(rows);
+      return Promise.resolve({});
+    }
+  };
+  let db = (smart && smart.database) || localDb;
+  const hasDb = true;
+
+  let todos = JSON.parse(JSON.stringify(seed));
+  let filter = "all";
+  let stateRowId = null;
+  let loading = false;
+  let saveTimer = null;
+
+  function setStatus(msg) {
+    const el = document.getElementById("dbStatus");
+    if (el) el.textContent = msg || "";
+  }
+
+  // 查询单条待办状态记录（键 = main），分页兜底
+  function findStateRow(startCursor, acc, guard) {
+    acc = acc || []; guard = guard || 0;
+    if (guard > 100) return Promise.resolve(null);
+    return db.query({ databaseId: DATABASE_ID, pageSize: 200, startCursor: startCursor })
+      .then(function (r) {
+        const rows = r.results || [];
+        for (let i = 0; i < rows.length; i++) {
+          if (rows[i]["键"] === ROW_KEY) return rows[i];
+        }
+        if (r.hasMore && r.nextCursor && r.nextCursor !== startCursor && rows.length) {
+          return findStateRow(r.nextCursor, acc, guard + 1);
+        }
+        return null;
+      })
+      .catch(function (err) {
+        console.error("[database] 待办状态读取失败:", err);
+        throw err;
+      });
+  }
+
+  // 迁移：并入 seed 新项、刷新内容标注，保留云端/本地已有的勾选与自定义
+  function migrate(data) {
+    let changed = false;
+    const ids = new Set(data.map(x => x.id));
+    seed.forEach(s => {
+      if (!ids.has(s.id)) { data.push(JSON.parse(JSON.stringify(s))); changed = true; }
+    });
+    const fix = {
+      "等 12.6 市考结束后安排": "现在启动 · 复盘产出转简历与面试素材",
+      "考完试后进行": "现在进行（市考已结束）",
+      "考完试开始": "现在开始",
+      "替代公务员备考资料，保持学习强度": "现在开始，替代公务员备考资料，保持学习强度"
+    };
+    data.forEach(x => { if (fix[x.note]) { x.note = fix[x.note]; changed = true; } });
+    const detail = {
+      mark1:  { tag: "AI 项目复盘 · 求职转型关键", note: "现在启动 · 复盘产出转简历与面试素材" },
+      mark12: { title: "mark12：更新简历（求职第一步，优先启动）", note: "立即启动 · 预计 1-2 周完成" },
+      mark13: { title: "mark13：招聘网站筛选在招岗位，准备投递", note: "与简历同步 · 不限数据分析岗，多看其他可能" },
+      mark2:  { note: "每周1次·近4次周日：12.13→12.27→1.3→1.10（经期周跳过）" },
+      mark7:  { note: "本周内完成（12.8–12.14）· 趁热打铁总结" }
+    };
+    data.forEach(x => {
+      const d = detail[x.id];
+      if (!d) return;
+      for (const k in d) { if (x[k] !== d[k]) { x[k] = d[k]; changed = true; } }
+    });
+    return changed;
+  }
+
+  // 读取旧 localStorage 数据（一次性迁移来源）
+  function readLegacy() {
+    try {
+      const raw = localStorage.getItem(LEGACY_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return null;
+  }
+
+  function writeDraft() {
+    // 表单草稿缓存（DSDK008）：把整份清单暂存独立草稿 key，云端失败也不丢当前编辑
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(todos)); } catch (e) {}
+  }
+  function clearDraft() {
+    try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+  }
+  function readDraft() {
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return null;
+  }
+
+  // 云端写入：upsert 单条记录
+  function persist() {
+    if (!hasDb) { writeDraft(); return; }
+    const props = {
+      "键": { text: ROW_KEY },
+      "数据": { text: JSON.stringify(todos) },
+      "更新时间": { text: new Date().toISOString() }
+    };
+    const req = stateRowId
+      ? db.updateRecord({ databaseId: DATABASE_ID, recordId: stateRowId, properties: props })
+      : db.addRecord({ databaseId: DATABASE_ID, properties: props });
+    req.then(function (res) {
+      if (!stateRowId && res && res.id) stateRowId = res.id;
+      clearDraft();
+      setStatus("");
+    }).catch(function (err) {
+      console.error("[database] 待办保存失败:", err);
+      writeDraft();
+      setStatus("⚠️ 云端保存失败，改动暂存在本机，请稍后重试");
+    });
+  }
+
+  function save() {
+    writeDraft();
+    if (!hasDb) return;
+    // 合并短时间内的连续操作（如快速勾选），避免并发写
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () { saveTimer = null; persist(); }, 250);
+  }
+
+  function refresh() {
+    if (!hasDb) { render(); return; }
+    loading = true;
+    findStateRow().then(function (row) {
+      let data = null;
+      if (row && row["数据"]) {
+        try { data = JSON.parse(row["数据"]); } catch (e) {}
+      }
+      if (data && Array.isArray(data) && data.length) {
+        todos = data;
+        stateRowId = row._id || row.record_id || null;
+      } else {
+        // 云端无记录：用旧本地数据（若有）迁移，否则用 seed
+        const draft = readDraft();
+        const legacy = (draft && Array.isArray(draft) && draft.length) ? draft : readLegacy();
+        todos = (legacy && Array.isArray(legacy) && legacy.length)
+          ? legacy : JSON.parse(JSON.stringify(seed));
+        stateRowId = row ? (row._id || row.record_id || null) : null;
+      }
+      const changed = migrate(todos);
+      try { localStorage.removeItem(LEGACY_KEY); } catch (e) {}
+      loading = false;
+      render();
+      // 有迁移改动或云端原本无数据时立即落库
+      if (changed || !stateRowId) persist();
+    }).catch(function (err) {
+      loading = false;
+      // 云端不可用：退回旧本地数据，保证页面仍可用
+      const draft = readDraft();
+      const legacy = (draft && Array.isArray(draft) && draft.length) ? draft : readLegacy();
+      if (legacy && Array.isArray(legacy) && legacy.length) {
+        todos = legacy; migrate(todos);
+      }
+      render();
+      setStatus("⚠️ 云端读取失败，当前显示本机缓存");
+    });
+  }
+
+  function addTodo() {
+    const input = document.getElementById("input");
+    const text = input.value.trim();
+    if (!text) return;
+    todos.unshift({
+      id: Date.now().toString(),
+      cat: "other", title: text, done: false, tag: "", note: "",
+      created: new Date().toISOString().slice(0, 10), important: false
+    });
+    input.value = "";
+    save(); render();
+  }
+
+  function toggle(id) {
+    const t = todos.find(x => x.id === id);
+    if (t) t.done = !t.done;
+    save(); render();
+  }
+
+  function remove(id) {
+    if (!confirm("确定删除这条待办吗？")) return;
+    todos = todos.filter(x => x.id !== id);
+    save(); render();
+  }
+
+  function setFilter(f, btn) {
+    filter = f;
+    document.querySelectorAll(".filters button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    render();
+  }
+
+  function appendTodoNode(parent, t) {
+    var row = document.createElement("div");
+    row.className = "todo" + (t.done ? " done" : "") + (t.important ? " mark" : "");
+
+    var cb = document.createElement("input");
+    cb.type = "checkbox";
+    if (t.done) cb.checked = true;
+    cb.addEventListener("change", function () { toggle(t.id); });
+    row.appendChild(cb);
+
+    var body = document.createElement("div");
+    body.className = "todo-body";
+    var title = document.createElement("div");
+    title.className = "todo-title";
+    title.textContent = t.title;
+    body.appendChild(title);
+    var meta = document.createElement("div");
+    meta.className = "todo-meta";
+    if (t.tag) {
+      var tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = t.tag;
+      meta.appendChild(tag);
+    }
+    if (t.note) {
+      var note = document.createElement("span");
+      note.className = "tag" + (t.important ? " warn" : "");
+      note.textContent = "⏳ " + t.note;
+      meta.appendChild(note);
+    }
+    var time = document.createElement("span");
+    time.className = "time";
+    time.textContent = "创建于 " + t.created;
+    meta.appendChild(time);
+    body.appendChild(meta);
+    row.appendChild(body);
+
+    var actions = document.createElement("div");
+    actions.className = "todo-actions";
+    var del = document.createElement("button");
+    del.className = "icon-btn";
+    del.title = "删除";
+    del.textContent = "🗑";
+    del.addEventListener("click", function () { remove(t.id); });
+    actions.appendChild(del);
+    row.appendChild(actions);
+    parent.appendChild(row);
+  }
+
+  function render() {
+    try {
+      const list = document.getElementById("list");
+      list.textContent = "";
+      let shownCount = 0;
+      CATS.forEach(cat => {
+        const items = todos.filter(t =>
+          (t.cat || "other") === cat.key &&
+          (filter === "all" ? true : filter === "done" ? t.done : !t.done)
+        );
+        if (items.length === 0) return;
+        shownCount += items.length;
+        const open = items.filter(t => !t.done).length;
+        const head = document.createElement("div");
+        head.className = "group-head";
+        head.textContent = cat.name + "（" + open + "/" + items.length + " 未完成）";
+        list.appendChild(head);
+        items.forEach(function (t) { appendTodoNode(list, t); });
+      });
+      if (shownCount === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "暂无待办，添加一条开始记录吧 ✨";
+        list.appendChild(empty);
+      }
+      document.getElementById("statOpen").textContent = todos.filter(t => !t.done).length;
+      document.getElementById("statDone").textContent = todos.filter(t => t.done).length;
+    } catch (e) {
+      console.error("渲染失败，已保留静态清单：", e);
+    }
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  try {
+    document.getElementById("input").addEventListener("keydown", e => {
+      if (e.key === "Enter") addTodo();
+    });
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (!confirm("恢复为默认清单？云端与本地的新增/勾选记录都会被清空。")) return;
+      todos = JSON.parse(JSON.stringify(seed));
+      save(); render();
+    });
+    if (IS_LOCAL) setStatus("本地模式 · 数据保存在本机浏览器");
+    refresh();
+  } catch (e) {
+    console.error("初始化失败：", e);
+  }
+
+  </script>
+</body>
+</html>

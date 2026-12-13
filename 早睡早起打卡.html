@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html data-page-node-id="mS3XmbhTyvVlY70jD6ZdVO" lang="zh-CN">
+<head data-page-node-id="RnVf92SFbK4dea3BHqAoaw">
+<script data-page-node-id="d0Fj24UjAw3ztWihYAJzHQ" src="/page/page_comm/inject.js"></script>
+<meta data-page-node-id="gROIovnWVBEkToVq3cEy8g" charset="UTF-8">
+<meta data-page-node-id="67NJP9l0Qg1Kj7Dgk1WQ5s" content="width=device-width, initial-scale=1.0" name="viewport">
+<title data-page-node-id="b2hX6cAiVK4MaPh2G8ksrX" data-pnid-children="2uGmH6r1jrTZ5jmSqv4JPt">🌳 早睡早起打卡</title>
+<style data-page-node-id="3MQInU8W8ft4b7dSr9od4T" data-pnid-children="OBxLqTTOwmILyVIPb1gV1t">
+  :root {
+    --bg: #f5f7f4;
+    --card: #ffffff;
+    --primary: #4a8f6a;
+    --primary-soft: #e8f3ec;
+    --text: #2b3330;
+    --muted: #8a948e;
+    --border: #e3e9e4;
+    --ok: #3fa86b;
+    --ok-soft: #e6f6ec;
+    --miss: #d98b4a;
+    --miss-soft: #fdf1e6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.5;
+    min-height: 100vh; padding: 32px 16px;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  .head { text-align: center; margin-bottom: 22px; }
+  h1 { font-size: clamp(24px, 5vw, 30px); font-weight: 700; letter-spacing: 1px; }
+  .sub { color: var(--muted); font-size: 13px; margin-top: 8px; }
+  .rule {
+    display: inline-block; margin-top: 12px; background: var(--primary-soft);
+    color: var(--primary); font-size: 13px; padding: 8px 16px; border-radius: 20px;
+  }
+  .rule b { font-weight: 700; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 420px; margin: 0 auto 20px; }
+  .stat {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px 20px; min-width: 96px; text-align: center;
+    box-shadow: 0 2px 10px rgba(40,70,50,.05);
+  }
+  .stat .num { font-size: 24px; font-weight: 700; color: var(--primary); }
+  .stat .lab { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .panel {
+    background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+    padding: 20px 18px; box-shadow: 0 4px 18px rgba(40,70,50,.06);
+  }
+  .bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .bar button {
+    background: var(--primary-soft); color: var(--primary); border: none;
+    border-radius: 10px; padding: 8px 14px; font-size: 14px; cursor: pointer; font-weight: 600;
+  }
+  .bar button:hover { opacity: .85; }
+  .bar .month { font-size: 17px; font-weight: 700; }
+  .weekdays, .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+  .weekdays { margin-bottom: 8px; }
+  .weekdays div { text-align: center; font-size: 12px; color: var(--muted); padding: 4px 0; }
+  .cell {
+    position: relative; aspect-ratio: 1 / 1; border: 1px solid var(--border);
+    border-radius: 12px; background: #fbfcfa; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: transform .12s, box-shadow .12s; min-height: 52px;
+  }
+  .cell:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(40,70,50,.12); }
+  .cell.blank { background: transparent; border-color: transparent; cursor: default; box-shadow: none; }
+  .cell.blank:hover { transform: none; box-shadow: none; }
+  .cell .d { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .cell .tree { font-size: clamp(20px, 4vw, 28px); line-height: 1.1; margin-top: 2px; }
+  .cell.ok { background: var(--ok-soft); border-color: #bfe3cc; }
+  .cell.ok .d { color: var(--ok); }
+  .cell.miss { background: var(--miss-soft); border-color: #f2d9bd; }
+  .cell.miss .d { color: var(--miss); }
+  .cell.today { box-shadow: 0 0 0 2px var(--primary) inset; }
+  .cell .dot {
+    position: absolute; top: 6px; right: 6px; width: 6px; height: 6px;
+    border-radius: 50%; background: var(--primary);
+  }
+  .legend { display: flex; gap: 18px; justify-content: center; margin-top: 16px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+  .legend span { display: flex; align-items: center; gap: 6px; }
+  .legend i { font-style: normal; font-size: 16px; }
+  .mask {
+    position: fixed; inset: 0; background: rgba(30,40,35,.45);
+    display: none; align-items: center; justify-content: center; padding: 20px; z-index: 10;
+  }
+  .mask.show { display: flex; }
+  .dialog {
+    background: var(--card); border-radius: 18px; padding: 24px; width: 100%; max-width: 360px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.2);
+  }
+  .dialog h2 { font-size: 18px; margin-bottom: 4px; }
+  .dialog .hint { font-size: 12px; color: var(--muted); margin-bottom: 18px; }
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .field input[type="time"] {
+    width: 100%; font-size: 18px; padding: 10px 12px; border: 1px solid var(--border);
+    border-radius: 10px; color: var(--text); background: #fbfcfa;
+  }
+  .preview {
+    font-size: 13px; padding: 10px 12px; border-radius: 10px; text-align: center; margin-bottom: 18px;
+  }
+  .preview.ok { background: var(--ok-soft); color: var(--ok); }
+  .preview.miss { background: var(--miss-soft); color: var(--miss); }
+  .btns { display: flex; gap: 10px; }
+  .btns button {
+    flex: 1; border: none; border-radius: 10px; padding: 11px; font-size: 14px;
+    font-weight: 600; cursor: pointer;
+  }
+  .save { background: var(--primary); color: #fff; }
+  .clear { background: var(--primary-soft); color: var(--primary); }
+  .cancel { background: #f0f2ef; color: var(--muted); }
+  .foot { text-align: center; color: var(--muted); font-size: 12px; margin-top: 22px; }
+  .foot a { color: var(--primary); text-decoration: none; }
+  @media (max-width: 640px) {
+    body { padding: 20px 12px; }
+    .stats { grid-template-columns: 1fr; max-width: 100%; }
+    .weekdays, .grid { gap: 5px; }
+    .cell { min-height: 46px; border-radius: 10px; }
+    .panel { padding: 16px 12px; }
+    .stat { padding: 10px 14px; min-width: 84px; }
+  }
+
+  /* === 图表区 === */
+  .charts { margin-top: 18px; display: grid; gap: 18px; }
+  .chart-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+    padding: 18px; box-shadow: 0 4px 18px rgba(40,70,50,.06);
+  }
+  .chart-card h3 { font-size: 15px; margin-bottom: 14px; color: var(--text); }
+  .trend-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .trend-item canvas {
+    width: 100%; height: auto; display: block;
+    border: 1px solid var(--border); border-radius: 12px; background: #fbfcfa;
+  }
+  .trend-item p { text-align: center; font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .analysis-wrap { display: grid; grid-template-columns: 200px 1fr; gap: 18px; align-items: center; }
+  .analysis-wrap canvas { width: 200px; height: 200px; }
+  .mini-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mini-stat {
+    background: #fbfcfa; border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px 12px; text-align: center;
+  }
+  .mini-stat .n { font-size: 19px; font-weight: 700; color: var(--primary); }
+  .mini-stat .l { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .trend-tip { font-size: 12px; color: var(--muted); margin-top: 10px; text-align: center; }
+  .advice-list { display: flex; flex-direction: column; gap: 10px; }
+  .advice-item {
+    display: flex; gap: 11px; align-items: flex-start;
+    background: #fbfcfa; border: 1px solid var(--border); border-left: 3px solid var(--primary);
+    border-radius: 10px; padding: 11px 13px; font-size: 13px; line-height: 1.6; color: var(--text);
+  }
+  .advice-item.ok { border-left-color: var(--ok); }
+  .advice-item.warn { border-left-color: var(--miss); }
+  .advice-item .ic { flex: none; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; margin-top: 2px; }
+  .advice-item .t { color: var(--muted); font-size: 12px; margin-bottom: 2px; }
+  .share-btn {
+    background: var(--primary); color: #fff; border: none; border-radius: 12px;
+    padding: 12px 28px; font-size: 15px; font-weight: 600; cursor: pointer;
+  }
+  .share-btn:hover { opacity: .9; }
+  .share-tip { font-size: 12px; color: var(--muted); margin-top: 10px; }
+  .share-mask {
+    display: none; position: fixed; inset: 0; background: rgba(20,30,24,.6);
+    z-index: 60; align-items: flex-start; justify-content: center; padding: 20px; overflow: auto;
+  }
+  .share-mask.show { display: flex; }
+  .share-panel {
+    background: var(--card); border-radius: 16px; padding: 16px;
+    max-width: 760px; width: 100%; box-shadow: 0 12px 40px rgba(0,0,0,.2);
+  }
+  .share-panel-hd { display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+  .share-x { background: none; border: none; font-size: 15px; cursor: pointer; color: var(--muted); }
+  .share-panel canvas { width: 100%; height: auto; border-radius: 10px; display: block; }
+  .share-panel-ft { text-align: center; margin-top: 14px; }
+  .share-dl { background: var(--primary); color: #fff; border: none; border-radius: 12px; padding: 11px 26px; font-size: 15px; font-weight: 600; cursor: pointer; }
+  @media (max-width: 640px) { .share-mask { padding: 10px; } }
+</style>
+</head>
+<body data-page-node-id="0vPfJqJ1nRpn1IL1cAHEtZ">
+<div data-page-node-id="UHFX0DHXFe5HMA5kkiA7qm" class="wrap">
+  <div data-page-node-id="F1CnejDRk3J5Qv1qSbnDDR" class="head">
+    <h1 data-page-node-id="H6v47RQNaQy9ojPCO43CIY"><!--pnid:ufq8q37WktVuVDkPP9EBOe-->🌳 早睡早起打卡</h1>
+    <div data-page-node-id="jk9jfzsJrEsZWpVvafRyEj" class="sub"><!--pnid:LUqnTa7uD0t86WK3kgsvLC-->每天记录睡觉与起床时间，达标就点亮一棵小树</div>
+    <div data-page-node-id="nnhJSl8xO8xdLAhNlnvmnP" class="rule"><!--pnid:nfabeXTfYCruyZ28MzZgLD-->达标标准：<b data-page-node-id="bTWDrk34IXCWz2BK3qsCjE"><!--pnid:k5iBxLNNYDaJSP0U4o6ZbU-->夜里 12:45（00:45）前入睡</b><!--pnid:mDjq7Ls6fEEOuotqCUM1vu--> 且 <b data-page-node-id="cbLEEdDIz2ZUw3ekoPWXKH"><!--pnid:Jd75zGQbSBB1pxsGF2KFbT-->早上 9:30 前起床</b><!--pnid:CTrYQC4HAWVsqvd81UQjyV--> → 当日 🌳</div>
+  </div>
+
+  <div data-page-node-id="6pmnnP0uw8VXm6FAJhebXj" class="stats">
+    <div data-page-node-id="QoQ8T7RDtJuqv8ljxYDDHf" class="stat"><div data-page-node-id="unSVFtGRPedr9eN74md4UU" class="num" data-sp-bindable="database" data-sp-database-id="JIt02UedmtkRXSVndvbgXG" id="statMonth"><!--pnid:JWjpVICdkq8sz5nBskWUmd-->0</div><div data-page-node-id="OjpGQ24DjxesuidJ8rHpgv" class="lab"><!--pnid:RLqO2oW88UT6WpkTZ3JlGB-->本月小树</div></div>
+    <div data-page-node-id="nVm9b3kJjA2iVNHFZ3RjEY" class="stat"><div data-page-node-id="ArHVwnxz6aKDVZGw3I0xjQ" class="num" data-sp-bindable="database" data-sp-database-id="JIt02UedmtkRXSVndvbgXG" id="statTotal"><!--pnid:gLSZMPgdkCuPu2CUJ5PZLZ-->0</div><div data-page-node-id="Hw4pDalVaaBVVL2MxOCqxf" class="lab"><!--pnid:hKAMLj9Nrqs8CImGUxgujm-->累计小树</div></div>
+    <div data-page-node-id="AHIdt8keSYjfpilmL6MQR1" class="stat"><div data-page-node-id="YsT5zUiAh1JrC6stjeLwlI" class="num" data-sp-bindable="database" data-sp-database-id="JIt02UedmtkRXSVndvbgXG" id="statStreak"><!--pnid:YlVhzJyN2jEeT78ngN8l1l-->0</div><div data-page-node-id="buNVoVtKd1F1JGBuNk0gPj" class="lab"><!--pnid:bRJ4wirhrIq2TKeVN8Tkrt-->连续达标(天)</div></div>
+  </div>
+
+  <div data-page-node-id="I6cDAYWot4MyjHMRNARbhd" class="panel">
+    <div data-page-node-id="xQVRsgIO9QD3uOgbE4BOcL" class="bar">
+      <button data-page-node-id="kxNhU2iFtCY5rOCOAmyHa2" id="prevBtn" type="button"><!--pnid:hnx4vSWSzLvtUczmGxF2qE-->‹ 上月</button>
+      <div data-page-node-id="Y1jUW9R0SZNg9hIkEFT3pH" class="month" id="monthLabel"><!--pnid:2XwmLnpOHMpTjrDxKFxK1H-->—</div>
+      <button data-page-node-id="jx63tVZXAxRpNyr30pJ4ss" id="nextBtn" type="button"><!--pnid:nWKZZN66l2NNFOhCrUtImU-->下月 ›</button>
+    </div>
+    <div data-page-node-id="umtuRnFajtjGlSRZGbNXnA" class="weekdays">
+      <div data-page-node-id="XzSqYM7AE3fMsx5kKlvecH"><!--pnid:04ZYAguf9lKJc7WqLTk20r-->一</div><div data-page-node-id="HwIBXdLKFSmJ4yo3DEEqrz"><!--pnid:maR6xbRAgxsBpQLycpvroF-->二</div><div data-page-node-id="LuFAkC5czSuinOKcuIOp8I"><!--pnid:jXnIG181MTaFL7A0GcCNpS-->三</div><div data-page-node-id="NABauiVxhoBcGXfV8gxn7Y"><!--pnid:ihCAUg5nDZZBj7FH5EdfNh-->四</div><div data-page-node-id="I66jtvtV5jMjYJagtVCuAj"><!--pnid:NSqmVZp0hBpgn1YtsL4DuY-->五</div><div data-page-node-id="DecXslInUpwPbB2fv6y4Xx"><!--pnid:OcDakpWMdcPoH0VXOxRC3d-->六</div><div data-page-node-id="ENuW17jKNex3Ji8QfbjrVb"><!--pnid:JiHwlgsymQfG9IJ4QEqbQ1-->日</div>
+    </div>
+    <div data-page-node-id="rhwwzfj6yndxrk4U9ZTXJu" class="grid" data-sp-bindable="database" data-sp-database-id="JIt02UedmtkRXSVndvbgXG" id="grid"></div>
+    <div data-page-node-id="sMuaSWlEY8FPZvtfXnPhWv" class="legend">
+      <span data-page-node-id="Y779bKZ4vAP9zDjU48gx4b"><i data-page-node-id="AHhtt8uT2rVOdNlpTaACFA"><!--pnid:vfAHqrDKn28GQrVrXjjfdi-->🌳</i><!--pnid:SFECCDhTuXn2T5qRSZtO4E--> 达标</span>
+      <span data-page-node-id="VtIPPssBuQxu7XfSFRZbRl"><i data-page-node-id="pvlNo5z8cDnqG8bEowWA5R"><!--pnid:WJcXexa0aTn2gY9ExpDoZ3-->🌱</i><!--pnid:3RZKWaH6ORnZAiFogqD8Iz--> 已记录未达标</span>
+      <span data-page-node-id="gQtmcE9r4HP4jKtrksWJ3t"><i data-page-node-id="4GuuWMovf1zPaYqDeRa4Yc"><!--pnid:ABecyINmWkO5yMuBrY99bL-->·</i><!--pnid:2Wd226dk4pNroFCkhWuZRp--> 未记录</span>
+      <span data-page-node-id="vUZ2AFIMm3toiQEvyA2BoT"><i data-page-node-id="AVnjVMvzZf4b9LC88C8Xck" style="color:var(--primary)"><!--pnid:pPO3M8iW2ehg1cQnBNSxaX-->▫</i><!--pnid:GpxM3K3g5L0jYC5azgIV30--> 今天</span>
+    </div>
+  </div>
+
+
+  <div data-page-node-id="ZCYhDrRAMAJOMG1oE8LaKJ" class="charts">
+    <div data-page-node-id="R0yqp7Bq3yHkpMeXK760i0" class="chart-card">
+      <h3 data-page-node-id="r7NJuBvny7WkqNDZ5qwjRK"><!--pnid:1ZwyxUiX3E8NRUB8dOiulk-->📈 作息趋势（最近 14 次记录）</h3>
+      <div data-page-node-id="QcuukYTXbNQ0UDQbaC5kk0" class="trend-wrap">
+        <div data-page-node-id="RQUoBs9ZN8vVn18FbL6oJw" class="trend-item"><canvas data-page-node-id="UgxhgrooZMTNW8jF7zLguQ" data-sp-bindable="database" data-sp-database-id="JIt02UedmtkRXSVndvbgXG" height="300" id="sleepTrend" width="640"></canvas><p data-page-node-id="MuAZmvQ01ZrH28nvMRbrES"><!--pnid:iezeClyfcSTB3yQmYOv1ZY-->🌙 入睡时间（越高越早）</p></div>
+        <div data-page-node-id="k2eCmM20LZxak44uLrrIpT" class="trend-item"><canvas data-page-node-id="xByG26KK65RuyNqX8XPYiA" data-sp-bindable="database" data-sp-database-id="JIt02UedmtkRXSVndvbgXG" height="300" id="wakeTrend" width="640"></canvas><p data-page-node-id="r06NazfRmUVqC46i0NXiwV"><!--pnid:giiUjD4BDfDlA93Ss7Cai4-->☀️ 起床时间（越高越早）</p></div>
+      </div>
+      <div data-page-node-id="jxonlIBfEvmJP4r6T4fDQi" class="trend-tip"><!--pnid:zDDw6XZZQoukphtIGXA1wT-->绿色虚线为达标线：入睡 00:45 / 起床 09:30 · 绿点达标、橙点未达标</div>
+    </div>
+    <div data-page-node-id="fDPCVptUQP6iP0a1weVyyn" class="chart-card">
+      <h3 data-page-node-id="TpmmSMb7HRUvtwfmQunz1e"><!--pnid:M43iTQ5qyA2LgNvk2WvkTm-->📊 统计分析</h3>
+      <div data-page-node-id="PIk7kITtmwPEIefIm07LSX" class="analysis-wrap">
+        <canvas data-page-node-id="oQ3V25yg69dgYqTC19Hf4U" data-sp-bindable="database" data-sp-database-id="JIt02UedmtkRXSVndvbgXG" height="200" id="rateRing" width="200"></canvas>
+        <div data-page-node-id="ULW3xokNyXQgTVyjVqtDch" class="mini-stats">
+          <div data-page-node-id="XGDmAPqCKJK9ztqNBIv6GS" class="mini-stat"><div data-page-node-id="CJJBR9kRuIYevMgAwvjSQr" class="n" data-sp-bindable="database" data-sp-database-id="JIt02UedmtkRXSVndvbgXG" id="statDays"><!--pnid:ynC2tgcmmCy9YCXJ54xT3n-->0</div><div data-page-node-id="W0PjDFP8XR0CH0nlQzxnGh" class="l"><!--pnid:imFj8e9btMinaVjQ07oYaZ-->记录天数</div></div>
+          <div data-page-node-id="5m3abBe3oYQXLc4lEEYTJ6" class="mini-stat"><div data-page-node-id="xPASJv6fodYmX9RUhMzyi8" class="n" data-sp-bindable="database" data-sp-database-id="JIt02UedmtkRXSVndvbgXG" id="statOk"><!--pnid:xHSiNmGmvrR8s9gcy3fCWV-->0</div><div data-page-node-id="nVooT4TkIBJzGlKfXo3lCc" class="l"><!--pnid:dW5ZY9QA0hrx2oXFoNt23h-->达标天数</div></div>
+          <div data-page-node-id="0Ar7oVUQmQQnoIBKPeBUjJ" class="mini-stat"><div data-page-node-id="bioMG3N8wWqFerdXjhTRDx" class="n" data-sp-bindable="database" data-sp-database-id="JIt02UedmtkRXSVndvbgXG" id="statAvgSleep"><!--pnid:544NVlgmHbyfEBwWbppKCV-->—</div><div data-page-node-id="5gEAJvOVcRD6CgnY69cPdt" class="l"><!--pnid:9KPSZKkeY9rMTraumQpMsu-->平均入睡</div></div>
+          <div data-page-node-id="5p5GdJi07LFj7YzGW6aFvC" class="mini-stat"><div data-page-node-id="pO8kdDsZmST4ypxO2KTPpL" class="n" data-sp-bindable="database" data-sp-database-id="JIt02UedmtkRXSVndvbgXG" id="statAvgWake"><!--pnid:qsJK5s8EUuNUlcTM0uxlct-->—</div><div data-page-node-id="K9cfG9KgHv6NfN05EQ9BT1" class="l"><!--pnid:CifWIxjPCOWAUMAJKfP4M1-->平均起床</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+      <div data-page-node-id="ybGqFPhyBqMLjw9MKroACy" class="chart-card">
+      <h3 data-page-node-id="XQOrMxlNqJe7cgF7xBvvi8"><!--pnid:0t0yBN19tyYhZ0hfexcvWV-->近期总结建议</h3>
+      <div data-page-node-id="gDp46V00aA3z6kG1LCQPtD" class="advice-list" data-sp-bindable="database" data-sp-database-id="JIt02UedmtkRXSVndvbgXG" id="adviceList"></div>
+    </div>
+    <div data-page-node-id="fi3evDkU9sd2AyeshNsiN2" class="chart-card" style="text-align:center">
+      <button data-page-node-id="Se37GuxQY609BkMwIXkEji" class="share-btn" id="shareBtn" type="button"><!--pnid:5sdjRwkUzHCQi7s1fKQoTn-->📤 生成分享长图</button>
+      <div data-page-node-id="gWAK4TOjUiIGIFhdmljEl9" class="share-tip"><!--pnid:YnxSVsrcPXahbWlZuJpVEo-->一键生成作息总结图，保存后即可分享给朋友</div>
+    </div>
+  <div data-page-node-id="PNSI5ZrMHdFfOGPvFZWOqm" class="foot"><!--pnid:m8awPZLfujiUZOLGuCQXC7-->
+    数据保存在云端 · <a data-page-node-id="WbEHwIoJATHI1po59FyN20" href="/space/d/7L7n7G1M4kU3SZ945tivhj"><!--pnid:OTZm9li2HuURmv9YaFye6K-->← 返回待办汇总</a>
+  </div>
+</div>
+
+<div data-page-node-id="cCKEqHi3wIjapgycupifPm" class="share-mask" id="shareMask">
+  <div data-page-node-id="oputALEshB5BMhzCmlp4T6" class="share-panel">
+    <div data-page-node-id="W2bufOE9E4jSXzoB2s2uMJ" class="share-panel-hd"><span data-page-node-id="o6N8K9OJLscKziidUiACDx"><!--pnid:eIuoAQFjKtfLXtPqRGfzR4-->分享长图预览</span><button data-page-node-id="D1doF461LAQDPIoJzpoEOL" class="share-x" id="shareClose" type="button"><!--pnid:YuKH5sDMbncrUkQrdVaakl-->关闭</button></div>
+    <canvas data-page-node-id="tgrAbKzVO3OjflKynsPZQA" height="1420" id="shareCanvas" width="720"></canvas>
+    <div data-page-node-id="Q8zsDNi8NHTLWA47TIeYvh" class="share-panel-ft"><button data-page-node-id="omhe9RdxItmO5IvFqqGION" class="share-dl" id="shareDownload" type="button"><!--pnid:X6seDUX2QXUk3966AeaJPS-->保存图片</button></div>
+  </div>
+</div>
+
+<div data-page-node-id="yC3EVlmngQkhK4G8qvlNoY" class="mask" id="mask">
+  <div data-page-node-id="lgVcqICNe2yiEmMpPM6owc" class="dialog">
+    <h2 data-page-node-id="w1fX5EsCCBzNzc2VoxyjpT" id="dlgTitle"><!--pnid:i8WDLBe5Us0wz0kzukMI27-->记录作息</h2>
+    <div data-page-node-id="yMiHgKh9dsTtizQM6UdGCS" class="hint" id="dlgHint"></div>
+    <div data-page-node-id="e19izTPwEyYvMjRfFGC4ff" class="field">
+      <label data-page-node-id="1kAxSxeHA6nbdtQWjjNort" for="sleepInput"><!--pnid:XpmQSfD3SeiKiOog4eeHJ6-->🌙 睡觉时间</label>
+      <input data-page-node-id="WflI1lEiEtKaTSfcR7BVrL" id="sleepInput" type="time">
+    </div>
+    <div data-page-node-id="y9ZBfUh2wBhAmM2B2xg4s1" class="field">
+      <label data-page-node-id="jBgQmJDX2RVhj5nweoHqAq" for="wakeInput"><!--pnid:rEMFWwmZ7cZTCRHJ4952yo-->☀️ 起床时间</label>
+      <input data-page-node-id="3aL60LWJEkFXFbLQLF8ZyA" id="wakeInput" type="time">
+    </div>
+    <div data-page-node-id="5mvsZcD3mMupHf0IDtVMSf" class="preview" id="preview"><!--pnid:nMO8Vml1LjaNXpVAhbJp3A-->填入时间后自动判定</div>
+    <div data-page-node-id="avASbpjRuqiBVEL0iKcgwG" class="btns">
+      <button data-page-node-id="xgOV1NcL8KjOGMkP5kan4e" class="save" id="saveBtn" type="button"><!--pnid:5zp7Pc2WGexgm6ZCsxEnyG-->保存</button>
+      <button data-page-node-id="KmUM57WnDxgyKbVXwohOmZ" class="clear" id="clearBtn" type="button"><!--pnid:LW5DEl3V0o8bomYC9GINF1-->清除</button>
+      <button data-page-node-id="r1LWNKtbM4Mt3Yhu7jtNdZ" class="cancel" id="cancelBtn" type="button"><!--pnid:uYzQL45l1FORyKA4XPdySw-->取消</button>
+    </div>
+  </div>
+</div>
+
+<script data-page-node-id="1pW0TPi247hSyXCapHMSoe" data-pnid-children="Nrjc8CGHAkwAjXyc6q8u2S">
+(function () {
+  var DATABASE_ID = "JIt02UedmtkRXSVndvbgXG";
+  var LEGACY_KEY = "sleep_checkin_v1";
+  var SLEEP_LIMIT = 0 * 60 + 45;   // 00:45
+  var WAKE_LIMIT = 9 * 60 + 30;    // 09:30
+  var smart = (typeof window.__SMART_PAGE__ !== "undefined") ? window.__SMART_PAGE__ : null;
+  var db = smart && smart.database;
+  var hasDb = !!db;
+
+  // ===== 本地模式适配器：普通浏览器直接打开时，用 localStorage 模拟云数据库接口 =====
+  var IS_LOCAL = !hasDb;
+  var LOCAL_DB_KEY = "sleep_checkin_localdb_v1";
+  // 云 SDK 写入用 {text:...}/{checkbox:...} 包装，读取时自动解包为原始值；本地适配器保持一致
+  function unwrapProps(props) {
+    var out = {};
+    for (var k in props) {
+      if (!Object.prototype.hasOwnProperty.call(props, k)) continue;
+      var v = props[k];
+      if (v && typeof v === "object" && Object.prototype.hasOwnProperty.call(v, "text")) out[k] = v.text;
+      else if (v && typeof v === "object" && Object.prototype.hasOwnProperty.call(v, "checkbox")) out[k] = v.checkbox;
+      else if (v && typeof v === "object" && Object.prototype.hasOwnProperty.call(v, "number")) out[k] = v.number;
+      else out[k] = v;
+    }
+    return out;
+  }
+  var localDb = {
+    _read: function () {
+      try { var r = localStorage.getItem(LOCAL_DB_KEY); return r ? JSON.parse(r) : []; }
+      catch (e) { return []; }
+    },
+    _write: function (rows) {
+      try { localStorage.setItem(LOCAL_DB_KEY, JSON.stringify(rows)); } catch (e) {}
+    },
+    query: function () {
+      var rows = this._read().map(function (x) { return Object.assign({}, x); });
+      return Promise.resolve({ results: rows, hasMore: false, nextCursor: null });
+    },
+    addRecord: function (arg) {
+      var rows = this._read();
+      var row = Object.assign({ _id: "local_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7) }, unwrapProps(arg.properties || {}));
+      rows.push(row); this._write(rows);
+      return Promise.resolve({ id: row._id });
+    },
+    updateRecord: function (arg) {
+      var rows = this._read();
+      var patch = unwrapProps(arg.properties || {});
+      for (var i = 0; i < rows.length; i++) {
+        if (rows[i]._id === arg.recordId) {
+          for (var k in patch) { if (patch.hasOwnProperty(k)) rows[i][k] = patch[k]; }
+          break;
+        }
+      }
+      this._write(rows);
+      return Promise.resolve({ id: arg.recordId });
+    },
+    deleteRecord: function (arg) {
+      var rows = this._read().filter(function (x) { return x._id !== arg.recordId; });
+      this._write(rows);
+      return Promise.resolve({});
+    }
+  };
+  if (IS_LOCAL) { db = localDb; hasDb = true; }
+
+  var records = {};      // key -> { _id, sleep, wake }
+  var viewYear, viewMonth;
+  var selectedKey = null;
+  var loading = false;
+
+  var grid = document.getElementById("grid");
+  var monthLabel = document.getElementById("monthLabel");
+  var mask = document.getElementById("mask");
+  var sleepInput = document.getElementById("sleepInput");
+  var wakeInput = document.getElementById("wakeInput");
+  var preview = document.getElementById("preview");
+
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+  function keyOf(y, m, d) { return y + "-" + pad(m + 1) + "-" + pad(d); }
+  function toMin(t) {
+    if (!t) return null;
+    var p = t.split(":");
+    return parseInt(p[0], 10) * 60 + parseInt(p[1], 10);
+  }
+  function sleepOK(s) {
+    if (s === null) return false;
+    if (s >= 18 * 60) return true;   // 晚间入睡视为当日夜里，早于次日 00:45
+    return s <= SLEEP_LIMIT;         // 凌晨 00:00–00:45
+  }
+  function isOK(sleep, wake) {
+    var s = toMin(sleep), w = toMin(wake);
+    if (s === null || w === null) return false;
+    return sleepOK(s) && w <= WAKE_LIMIT;
+  }
+  function todayKey() {
+    var t = new Date();
+    return keyOf(t.getFullYear(), t.getMonth(), t.getDate());
+  }
+  function showErr(msg) {
+    var el = document.getElementById("dlgHint");
+    if (el) { el.textContent = msg; el.style.color = "#d98b4a"; }
+  }
+
+  // 从资料库云数据库读取全部记录（分页拉全，遵守 hasMore/nextCursor）
+  function loadAll(startCursor, acc, guard) {
+    acc = acc || []; guard = guard || 0;
+    if (guard > 100) return Promise.resolve(acc);
+    return db.query({ databaseId: DATABASE_ID, pageSize: 200, startCursor: startCursor })
+      .then(function (r) {
+        acc = acc.concat(r.results || []);
+        var next = r.nextCursor;
+        if (r.hasMore && next && next !== startCursor && (r.results || []).length) {
+          return loadAll(next, acc, guard + 1);
+        }
+        return acc;
+      })
+      .catch(function (err) {
+        console.error("[database] 打卡记录分页读取失败:", err);
+        throw err;
+      });
+  }
+
+  function applyRows(rows) {
+    records = {};
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      var d = row["日期"];
+      if (!d) continue;
+      records[d] = { _id: row._id, sleep: row["睡觉时间"] || "", wake: row["起床时间"] || "" };
+    }
+    render();
+  }
+
+  function refresh() {
+    if (!hasDb) return;
+    loading = true;
+    loadAll().then(function (rows) {
+      applyRows(rows);
+      loading = false;
+      migrateLegacy();
+    }).catch(function (err) {
+      loading = false;
+      console.error("[database] 打卡记录加载失败:", err);
+      showErr("数据加载失败，请检查网络后重试");
+    });
+  }
+
+  // 一次性把旧 localStorage 数据迁入云数据库
+  function migrateLegacy() {
+    var raw;
+    try { raw = localStorage.getItem(LEGACY_KEY); } catch (e) { return; }
+    if (!raw) return;
+    var old;
+    try { old = JSON.parse(raw); } catch (e) { return; }
+    var keys = Object.keys(old || {});
+    if (!keys.length) return;
+    var i = 0;
+    function next() {
+      if (i >= keys.length) {
+        try { localStorage.removeItem(LEGACY_KEY); } catch (e) {}
+        refresh();
+        return;
+      }
+      var k = keys[i++];
+      var rec = old[k] || {};
+      if (records[k] || !rec.sleep || !rec.wake) { next(); return; }
+      db.addRecord({ databaseId: DATABASE_ID, properties: {
+        "日期": { text: k },
+        "睡觉时间": { text: rec.sleep },
+        "起床时间": { text: rec.wake },
+        "达标": { checkbox: isOK(rec.sleep, rec.wake) }
+      }}).then(next).catch(function (err) {
+        console.error("[database] 旧记录迁移失败:", err);
+        next();
+      });
+    }
+    next();
+  }
+
+  function render() {
+    monthLabel.textContent = viewYear + " 年 " + (viewMonth + 1) + " 月";
+    var firstWeekday = (new Date(viewYear, viewMonth, 1).getDay() + 6) % 7;
+    var days = new Date(viewYear, viewMonth + 1, 0).getDate();
+    var tk = todayKey();
+    var frag = document.createDocumentFragment();
+    var i;
+    for (i = 0; i < firstWeekday; i++) {
+      var blank = document.createElement("div");
+      blank.className = "cell blank";
+      frag.appendChild(blank);
+    }
+    for (i = 1; i <= days; i++) {
+      var k = keyOf(viewYear, viewMonth, i);
+      var rec = records[k];
+      var cls = "cell";
+      var tree = "·";
+      if (rec && (rec.sleep || rec.wake)) {
+        if (isOK(rec.sleep, rec.wake)) { cls += " ok"; tree = "🌳"; }
+        else { cls += " miss"; tree = "🌱"; }
+      }
+      if (k === tk) cls += " today";
+      var cell = document.createElement("div");
+      cell.className = cls;
+      if (k === tk) {
+        var dot = document.createElement("span");
+        dot.className = "dot";
+        cell.appendChild(dot);
+      }
+      var dn = document.createElement("span");
+      dn.className = "d";
+      dn.textContent = String(i);
+      cell.appendChild(dn);
+      var tn = document.createElement("span");
+      tn.className = "tree";
+      tn.textContent = tree;
+      cell.appendChild(tn);
+      (function (key) {
+        cell.addEventListener("click", function () { openDialog(key); });
+      })(k);
+      frag.appendChild(cell);
+    }
+    grid.textContent = "";
+    grid.appendChild(frag);
+    updateStats();
+    renderCharts();
+  }
+
+  function updateStats() {
+    var monthCount = 0, total = 0, key;
+    for (key in records) {
+      if (Object.prototype.hasOwnProperty.call(records, key)) {
+        var r = records[key];
+        if (isOK(r.sleep, r.wake)) {
+          total++;
+          if (key.indexOf(viewYear + "-" + pad(viewMonth + 1) + "-") === 0) monthCount++;
+        }
+      }
+    }
+    var streak = 0;
+    var d = new Date();
+    var tk = keyOf(d.getFullYear(), d.getMonth(), d.getDate());
+    var r0 = records[tk];
+    if (!(r0 && isOK(r0.sleep, r0.wake))) d.setDate(d.getDate() - 1);
+    while (true) {
+      var k = keyOf(d.getFullYear(), d.getMonth(), d.getDate());
+      var rr = records[k];
+      if (!(rr && isOK(rr.sleep, rr.wake))) break;
+      streak++;
+      d.setDate(d.getDate() - 1);
+    }
+    document.getElementById("statMonth").textContent = monthCount;
+    document.getElementById("statTotal").textContent = total;
+    document.getElementById("statStreak").textContent = streak;
+  }
+
+
+  // ============ 图表：趋势图 + 统计分析 ============
+  function fmtMin(mins, wrap) {
+    var m = mins;
+    if (wrap) m = ((m % 1440) + 1440) % 1440;
+    var hh = Math.floor(m / 60), mm = m % 60;
+    return (hh < 10 ? "0" : "") + hh + ":" + (mm < 10 ? "0" : "") + mm;
+  }
+
+  // 通用折线图：points=[{v,label,ok}]，v 为相对分钟数
+  function drawTrend(id, points, opt) {
+    var cv = document.getElementById(id);
+    if (!cv || !cv.getContext) return;
+    var ctx = cv.getContext("2d");
+    var W = cv.width, H = cv.height;
+    var L = 62, R = 18, T = 22, B = 42;
+    var pw = W - L - R, ph = H - T - B;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#fbfcfa"; ctx.fillRect(L, T, pw, ph);
+    if (!points.length) {
+      ctx.fillStyle = "#8a948e"; ctx.font = "20px sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("暂无记录，去上方日历填一天吧", W / 2, H / 2);
+      return;
+    }
+    var min = opt.min, max = opt.max, target = opt.target;
+    function yOf(v) { return T + (v - min) / (max - min) * ph; }
+    // 横向网格 + Y 轴刻度
+    ctx.lineWidth = 1; ctx.font = "14px sans-serif";
+    for (var i = 0; i <= 4; i++) {
+      var val = min + (max - min) * i / 4;
+      var y = yOf(val);
+      ctx.strokeStyle = "#e3e9e4";
+      ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(L + pw, y); ctx.stroke();
+      ctx.fillStyle = "#8a948e"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillText(fmtMin(Math.round(val), opt.wrap), L - 8, y);
+    }
+    // 达标参考线
+    var ty = yOf(target);
+    ctx.strokeStyle = "#3fa86b"; ctx.lineWidth = 2; ctx.setLineDash([7, 5]);
+    ctx.beginPath(); ctx.moveTo(L, ty); ctx.lineTo(L + pw, ty); ctx.stroke();
+    ctx.setLineDash([]);
+    // 折线
+    var n = points.length;
+    var step = n > 1 ? pw / (n - 1) : 0;
+    function xOf(j) { return L + (n > 1 ? j * step : pw / 2); }
+    ctx.strokeStyle = "#4a8f6a"; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (var j = 0; j < n; j++) {
+      var x = xOf(j), y = yOf(points[j].v);
+      if (j === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    // 数据点 + X 轴标签
+    var every = Math.ceil(n / 7);
+    ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.font = "13px sans-serif";
+    for (var j2 = 0; j2 < n; j2++) {
+      var x2 = xOf(j2), y2 = yOf(points[j2].v);
+      ctx.beginPath(); ctx.arc(x2, y2, 5, 0, Math.PI * 2);
+      ctx.fillStyle = points[j2].ok ? "#3fa86b" : "#d98b4a"; ctx.fill();
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.stroke();
+      if (j2 % every === 0 || j2 === n - 1) {
+        ctx.fillStyle = "#8a948e"; ctx.fillText(points[j2].label, x2, T + ph + 10);
+      }
+    }
+  }
+
+  // 达标率环形图
+  function drawRing(id, ok, total) {
+    var cv = document.getElementById(id);
+    if (!cv || !cv.getContext) return;
+    var ctx = cv.getContext("2d");
+    var W = cv.width, H = cv.height, cx = W / 2, cy = H / 2;
+    var r = Math.min(W, H) / 2 - 22, lw = 24;
+    ctx.clearRect(0, 0, W, H);
+    var rate = total ? ok / total : 0;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.strokeStyle = "#e3e9e4"; ctx.lineWidth = lw; ctx.stroke();
+    if (rate > 0) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * rate);
+      ctx.strokeStyle = "#3fa86b"; ctx.lineWidth = lw; ctx.lineCap = "round"; ctx.stroke();
+    }
+    ctx.fillStyle = "#2b3330"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = "bold 42px sans-serif";
+    ctx.fillText(Math.round(rate * 100) + "%", cx, cy - 8);
+    ctx.font = "14px sans-serif"; ctx.fillStyle = "#8a948e";
+    ctx.fillText("达标率", cx, cy + 26);
+  }
+
+  // 根据打卡数据生成近期总结建议（DOM API + 内联SVG图标，完全不依赖 emoji 字体）
+  var SVGNS = "http://www.w3.org/2000/svg";
+  function adviceIcon(name, color) {
+    var svg = document.createElementNS(SVGNS, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("width", "20");
+    svg.setAttribute("height", "20");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", color || "#4a8f6a");
+    svg.setAttribute("stroke-width", "1.9");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    function add(tag, attrs) {
+      var el = document.createElementNS(SVGNS, tag);
+      for (var a in attrs) { if (Object.prototype.hasOwnProperty.call(attrs, a)) el.setAttribute(a, attrs[a]); }
+      svg.appendChild(el);
+    }
+    if (name === "chart") {
+      add("line", {x1: 3, y1: 21, x2: 21, y2: 21});
+      add("rect", {x: 5, y: 12, width: 3.4, height: 7, rx: 1});
+      add("rect", {x: 10.3, y: 7, width: 3.4, height: 12, rx: 1});
+      add("rect", {x: 15.6, y: 10, width: 3.4, height: 9, rx: 1});
+    } else if (name === "scale") {
+      add("line", {x1: 12, y1: 5, x2: 12, y2: 19});
+      add("circle", {cx: 12, cy: 4, r: 1.6});
+      add("line", {x1: 4.5, y1: 7.5, x2: 19.5, y2: 7.5});
+      add("path", {d: "M4.5 7.5 L2 13 Q4.5 15.5 7 13 Z"});
+      add("path", {d: "M19.5 7.5 L17 13 Q19.5 15.5 22 13 Z"});
+      add("line", {x1: 8, y1: 20, x2: 16, y2: 20});
+    } else if (name === "moon") {
+      add("path", {d: "M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z"});
+    } else if (name === "sun") {
+      add("circle", {cx: 12, cy: 12, r: 4.2});
+      var rays = [[12, 2, 12, 4.5], [12, 19.5, 12, 22], [2, 12, 4.5, 12], [19.5, 12, 22, 12],
+                  [5, 5, 6.8, 6.8], [17.2, 17.2, 19, 19], [19, 5, 17.2, 6.8], [6.8, 17.2, 5, 19]];
+      for (var ri = 0; ri < rays.length; ri++) {
+        add("line", {x1: rays[ri][0], y1: rays[ri][1], x2: rays[ri][2], y2: rays[ri][3]});
+      }
+    } else if (name === "up") {
+      add("polyline", {points: "3,17 9,11 13,15 21,7"});
+      add("polyline", {points: "15,7 21,7 21,13"});
+    } else if (name === "down") {
+      add("polyline", {points: "3,7 9,13 13,9 21,17"});
+      add("polyline", {points: "15,17 21,17 21,11"});
+    } else if (name === "flat") {
+      add("line", {x1: 3, y1: 12, x2: 20, y2: 12});
+      add("polyline", {points: "16,8 20,12 16,16"});
+    } else if (name === "calendar") {
+      add("rect", {x: 3, y: 5, width: 18, height: 16, rx: 2});
+      add("line", {x1: 3, y1: 10, x2: 21, y2: 10});
+      add("line", {x1: 8, y1: 3, x2: 8, y2: 7});
+      add("line", {x1: 16, y1: 3, x2: 16, y2: 7});
+    } else if (name === "fire") {
+      add("path", {d: "M12 22c4 0 7-2.8 7-6.5 0-3.8-2.8-5.8-4.3-9.2-.5 1.9-1.5 2.9-2.9 3.4C11.3 7.6 12 5 12 2.5 9.2 5.4 5 8.6 5 15.5 5 19.2 8 22 12 22z"});
+    } else if (name === "clock") {
+      add("circle", {cx: 12, cy: 12, r: 9});
+      add("polyline", {points: "12,7 12,12 16,14"});
+    } else { // sprout
+      add("line", {x1: 12, y1: 21, x2: 12, y2: 11});
+      add("path", {d: "M12 11C12 7 9 5 5 5c0 4 2 6 7 6z"});
+      add("path", {d: "M12 13c0-3 2-5 7-5 0 4-2 6-7 6z"});
+    }
+    return svg;
+  }
+
+  function addAdvice(box, icon, title, text, cls) {
+    var item = document.createElement("div");
+    item.className = "advice-item" + (cls ? " " + cls : "");
+    var icEl = document.createElement("span"); icEl.className = "ic";
+    var color = cls === "ok" ? "#3fa86b" : (cls === "warn" ? "#d98b4a" : "#4a8f6a");
+    icEl.appendChild(adviceIcon(icon, color));
+    var bodyEl = document.createElement("div");
+    var tEl = document.createElement("div"); tEl.className = "t"; tEl.textContent = title;
+    var xEl = document.createElement("div"); xEl.textContent = text;
+    bodyEl.appendChild(tEl); bodyEl.appendChild(xEl);
+    item.appendChild(icEl); item.appendChild(bodyEl);
+    box.appendChild(item);
+  }
+
+  function renderAdvice() {
+    var box = document.getElementById("adviceList");
+    if (!box) return;
+    while (box.firstChild) box.removeChild(box.firstChild);
+
+    var keys = [];
+    for (var k in records) {
+      if (Object.prototype.hasOwnProperty.call(records, k) && records[k].sleep && records[k].wake) keys.push(k);
+    }
+    keys.sort();
+    if (!keys.length) {
+      addAdvice(box, "sprout", "还没有数据", "在上方日历里填几天的睡觉和起床时间，这里会自动生成针对你的分析建议。", "");
+      return;
+    }
+
+    var rows = keys.map(function (k) {
+      var r = records[k], sm = toMin(r.sleep), wm = toMin(r.wake);
+      return { ok: isOK(r.sleep, r.wake), sok: sleepOK(sm), wok: wm <= WAKE_LIMIT,
+               sm: sm >= 720 ? sm - 1440 : sm, wm: wm };
+    });
+    var n = rows.length, okCnt = 0, sOkCnt = 0, wOkCnt = 0, sSum = 0, wSum = 0;
+    rows.forEach(function (r) {
+      if (r.ok) okCnt++; if (r.sok) sOkCnt++; if (r.wok) wOkCnt++;
+      sSum += r.sm; wSum += r.wm;
+    });
+    var rate = okCnt / n, sRate = sOkCnt / n, wRate = wOkCnt / n;
+    var avgS = Math.round(sSum / n), avgW = Math.round(wSum / n);
+    function pct(x) { return Math.round(x * 100) + "%"; }
+
+    var grade = rate >= 0.8 ? "很棒，继续保持" : (rate >= 0.6 ? "稳中有进，再推一把" : "需要加把劲，先抓早睡");
+    var cls1 = rate >= 0.8 ? "ok" : (rate < 0.6 ? "warn" : "");
+    addAdvice(box, "chart", "总体表现（" + n + " 天）",
+      "达标 " + okCnt + " 天，达标率 " + pct(rate) + " —— " + grade + "。", cls1);
+
+    var dg = sRate - wRate;
+    if (Math.abs(dg) < 0.15) {
+      addAdvice(box, "scale", "两项均衡", "入睡和起床达标率接近（" + pct(sRate) + " / " + pct(wRate) + "），两头表现一致，保持节奏就好。", "");
+    } else if (dg < 0) {
+      addAdvice(box, "moon", "短板在入睡",
+        "入睡达标 " + pct(sRate) + " 明显低于起床（" + pct(wRate) + "），平均 " + fmtMin(avgS, true) + " 才睡。试着把上床时间提前 15 分钟。", "warn");
+    } else {
+      addAdvice(box, "sun", "短板在起床",
+        "起床达标 " + pct(wRate) + " 明显低于入睡（" + pct(sRate) + "），平均 " + fmtMin(avgW, false) + " 才起。固定闹钟、别赖床会更有效。", "warn");
+    }
+
+    if (n >= 6) {
+      var half = Math.min(7, Math.floor(n / 2));
+      var recentRows = rows.slice(-half), prevRows = rows.slice(-half * 2, -half);
+      var rateOf = function (a) { var c = 0; a.forEach(function (r) { if (r.ok) c++; }); return c / a.length; };
+      var diff = Math.round((rateOf(recentRows) - rateOf(prevRows)) * 100);
+      if (diff > 5) addAdvice(box, "up", "近期在变好", "最近 " + half + " 次达标率 " + pct(rateOf(recentRows)) + "，比前一段高 " + diff + " 个百分点，继续保持。", "ok");
+      else if (diff < -5) addAdvice(box, "down", "近期有点松", "最近 " + half + " 次达标率 " + pct(rateOf(recentRows)) + "，比前一段低 " + (-diff) + " 个百分点，注意别连续熬夜。", "warn");
+      else addAdvice(box, "flat", "状态平稳", "最近达标率 " + pct(rateOf(recentRows)) + "，和前一段基本持平，稳定就是胜利。", "");
+    } else {
+      addAdvice(box, "calendar", "再多记几天", "目前只有 " + n + " 天记录，再积累到 6 天以上，我就能帮你分析作息变化趋势。", "");
+    }
+
+    var streak = 0;
+    for (var i = n - 1; i >= 0 && rows[i].ok; i--) streak++;
+    if (streak >= 2) addAdvice(box, "fire", "连续达标", "已经连续 " + streak + " 天双项达标，习惯正在成形，别断！", "ok");
+    else if (sOkCnt > 0 || wOkCnt > 0) addAdvice(box, "sprout", "保持节奏", "还没形成连续达标，先争取连续 3 天做到，小目标更容易坚持。", "");
+
+    addAdvice(box, "clock", "平均作息", "平均 " + fmtMin(avgS, true) + " 入睡、" + fmtMin(avgW, false) + " 起床，目标是夜里 12:45 前睡、9:30 前起。", "");
+  }
+
+  function renderCharts() {
+    // 收集有完整记录的日期，按日期升序（YYYY-MM-DD 字符串排序即 chronological）
+    var keys = [];
+    for (var k in records) {
+      if (Object.prototype.hasOwnProperty.call(records, k) && records[k].sleep && records[k].wake) {
+        keys.push(k);
+      }
+    }
+    keys.sort();
+    var recent = keys.slice(-14);
+    function labelOf(k) { return k.slice(5).replace("-", "/"); }
+    // 入睡：晚间(>=12:00)映射为负分钟，便于和图比例一致
+    var sleepPts = recent.map(function (k) {
+      var m = toMin(records[k].sleep);
+      var v = m >= 720 ? m - 1440 : m;
+      return { v: v, label: labelOf(k), ok: sleepOK(m) };
+    });
+    var wakePts = recent.map(function (k) {
+      var m = toMin(records[k].wake);
+      return { v: m, label: labelOf(k), ok: m <= WAKE_LIMIT };
+    });
+    drawTrend("sleepTrend", sleepPts, { min: -240, max: 120, target: 45, wrap: true });
+    drawTrend("wakeTrend", wakePts, { min: 300, max: 720, target: 570, wrap: false });
+
+    // 统计
+    var ok = 0, sSum = 0, wSum = 0;
+    keys.forEach(function (k) {
+      var rec = records[k];
+      if (isOK(rec.sleep, rec.wake)) ok++;
+      var sm = toMin(rec.sleep); if (sm >= 720) sm -= 1440;
+      sSum += sm; wSum += toMin(rec.wake);
+    });
+    var total = keys.length;
+    drawRing("rateRing", ok, total);
+    function setTxt(id, val) { var el = document.getElementById(id); if (el) el.textContent = val; }
+    setTxt("statDays", total);
+    setTxt("statOk", ok);
+    setTxt("statAvgSleep", total ? fmtMin(Math.round(sSum / total), true) : "—");
+    setTxt("statAvgWake", total ? fmtMin(Math.round(wSum / total), false) : "—");
+    renderAdvice();
+  }
+
+  function fmtDate(k) {
+    var p = k.split("-");
+    return parseInt(p[1], 10) + " 月 " + parseInt(p[2], 10) + " 日";
+  }
+  function openDialog(k) {
+    selectedKey = k;
+    var rec = records[k] || {};
+    document.getElementById("dlgTitle").textContent = fmtDate(k) + " 作息记录";
+    document.getElementById("dlgHint").textContent = "夜里 12:45（00:45）前入睡且早上 9:30 前起床，自动点亮小树";
+    document.getElementById("dlgHint").style.color = "";
+    sleepInput.value = rec.sleep || "";
+    wakeInput.value = rec.wake || "";
+    try {
+      var draft = localStorage.getItem("sleep_draft_" + k);
+      if (draft) {
+        var d = JSON.parse(draft);
+        if (!sleepInput.value && d.sleep) sleepInput.value = d.sleep;
+        if (!wakeInput.value && d.wake) wakeInput.value = d.wake;
+      }
+    } catch (e) {}
+    updatePreview();
+    mask.classList.add("show");
+  }
+  function closeDialog() { mask.classList.remove("show"); selectedKey = null; }
+  function updatePreview() {
+    // 表单草稿缓存：未完成提交前暂存当前编辑项，保存成功后清除
+    try {
+      if (selectedKey && (sleepInput.value || wakeInput.value)) {
+        localStorage.setItem("sleep_draft_" + selectedKey,
+          JSON.stringify({ sleep: sleepInput.value, wake: wakeInput.value }));
+      }
+    } catch (e) {}
+    var ok = isOK(sleepInput.value, wakeInput.value);
+    if (!sleepInput.value || !wakeInput.value) {
+      preview.className = "preview";
+      preview.textContent = "填入时间后自动判定";
+    } else if (ok) {
+      preview.className = "preview ok";
+      preview.textContent = "🌳 达标！保存后点亮小树";
+    } else {
+      preview.className = "preview miss";
+      preview.textContent = "🌱 未达标 —— 需要夜里 12:45 前睡、早上 9:30 前起";
+    }
+  }
+
+  document.getElementById("prevBtn").addEventListener("click", function () {
+    viewMonth--; if (viewMonth < 0) { viewMonth = 11; viewYear--; } render();
+  });
+  document.getElementById("nextBtn").addEventListener("click", function () {
+    viewMonth++; if (viewMonth > 11) { viewMonth = 0; viewYear++; } render();
+  });
+  sleepInput.addEventListener("input", updatePreview);
+  wakeInput.addEventListener("input", updatePreview);
+  document.getElementById("saveBtn").addEventListener("click", function () {
+    if (!selectedKey || loading) return;
+    if (!sleepInput.value || !wakeInput.value) { alert("请填好睡觉和起床时间"); return; }
+    var k = selectedKey, s = sleepInput.value, w = wakeInput.value;
+    if (!hasDb) { showErr("数据服务未就绪，无法保存，请稍后重试"); return; }
+    var props = {
+      "日期": { text: k },
+      "睡觉时间": { text: s },
+      "起床时间": { text: w },
+      "达标": { checkbox: isOK(s, w) }
+    };
+    var existing = records[k];
+    var req = existing && existing._id
+      ? db.updateRecord({ databaseId: DATABASE_ID, recordId: existing._id, properties: props })
+      : db.addRecord({ databaseId: DATABASE_ID, properties: props });
+    req.then(function () {
+      try { localStorage.removeItem("sleep_draft_" + k); } catch (e) {}
+      closeDialog(); refresh();
+    }).catch(function (err) {
+      console.error("[database] 打卡保存失败:", err);
+      showErr("保存失败，请稍后重试");
+    });
+  });
+  document.getElementById("clearBtn").addEventListener("click", function () {
+    if (!selectedKey || loading) return;
+    var k = selectedKey;
+    var existing = records[k];
+    if (!hasDb) { showErr("数据服务未就绪，无法删除，请稍后重试"); return; }
+    if (!existing || !existing._id) { closeDialog(); return; }
+    db.deleteRecord({ databaseId: DATABASE_ID, recordId: existing._id })
+      .then(function () {
+        try { localStorage.removeItem("sleep_draft_" + k); } catch (e) {}
+        closeDialog(); refresh();
+      })
+      .catch(function (err) {
+        console.error("[database] 打卡删除失败:", err);
+        showErr("删除失败，请稍后重试");
+      });
+  });
+  document.getElementById("cancelBtn").addEventListener("click", closeDialog);
+  mask.addEventListener("click", function (e) { if (e.target === mask) closeDialog(); });
+
+  // ===== 一键分享长图：纯 Canvas 绘制，无外部依赖 =====
+  function shareRows() {
+    var keys = [];
+    for (var k in records) {
+      if (Object.prototype.hasOwnProperty.call(records, k) && records[k].sleep && records[k].wake) keys.push(k);
+    }
+    keys.sort();
+    return keys.map(function (k) {
+      var r = records[k], sm = toMin(r.sleep), wm = toMin(r.wake);
+      return { key: k, ok: isOK(r.sleep, r.wake), sok: sleepOK(sm), wok: wm <= WAKE_LIMIT,
+               sm: sm >= 720 ? sm - 1440 : sm, wm: wm };
+    });
+  }
+  function rr(ctx, x, y, w, hgt, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + hgt - r); ctx.quadraticCurveTo(x + w, y + hgt, x + w - r, y + hgt);
+    ctx.lineTo(x + r, y + hgt); ctx.quadraticCurveTo(x, y + hgt, x, y + hgt - r);
+    ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+  function wrapTxt(ctx, text, x, y, maxW, lh) {
+    var line = "", yy = y;
+    for (var i = 0; i < text.length; i++) {
+      var t = line + text.charAt(i);
+      if (ctx.measureText(t).width > maxW && line) { ctx.fillText(line, x, yy); line = text.charAt(i); yy += lh; }
+      else { line = t; }
+    }
+    if (line) { ctx.fillText(line, x, yy); yy += lh; }
+    return yy;
+  }
+  function shareIcon(ctx, name, x, y, color) {
+    ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 2;
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    if (name === "calendar") {
+      rr(ctx, x, y, 20, 18, 3); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x, y + 6); ctx.lineTo(x + 20, y + 6); ctx.stroke();
+    } else if (name === "check") {
+      ctx.beginPath(); ctx.arc(x + 10, y + 10, 9, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x + 6, y + 10); ctx.lineTo(x + 9, y + 13); ctx.lineTo(x + 15, y + 6); ctx.stroke();
+    } else { // fire
+      ctx.beginPath();
+      ctx.moveTo(x + 10, y + 2);
+      ctx.quadraticCurveTo(x + 17, y + 9, x + 16, y + 14);
+      ctx.quadraticCurveTo(x + 15, y + 19, x + 10, y + 19);
+      ctx.quadraticCurveTo(x + 4, y + 19, x + 4, y + 13);
+      ctx.quadraticCurveTo(x + 5, y + 7, x + 10, y + 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawShareImage() {
+    var rows = shareRows();
+    var cv = document.getElementById("shareCanvas"), ctx = cv.getContext("2d");
+    var W = 720, PAD = 44, INNER = W - PAD * 2;
+    ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+
+    var n = rows.length, okCnt = 0, sOk = 0, wOk = 0, sSum = 0, wSum = 0, streak = 0, i, r;
+    for (i = 0; i < n; i++) {
+      r = rows[i];
+      if (r.ok) okCnt++; if (r.sok) sOk++; if (r.wok) wOk++;
+      sSum += r.sm; wSum += r.wm;
+    }
+    for (var j = n - 1; j >= 0 && rows[j].ok; j--) streak++;
+    var rate = n ? okCnt / n : 0;
+    var avgS = n ? Math.round(sSum / n) : 0, avgW = n ? Math.round(wSum / n) : 0;
+
+    var lines = [];
+    if (!n) {
+      lines.push("还没有打卡记录。先填几天作息，就能生成专属建议和分享图。");
+    } else {
+      lines.push("达标率 " + Math.round(rate * 100) + "%" + (rate >= 0.8 ? "，保持得很好，继续加油。" : (rate >= 0.6 ? "，稳中有进，再推一把。" : "，先抓早睡，小步前进。")));
+      var dg = sOk / n - wOk / n;
+      if (Math.abs(dg) < 0.15) lines.push("入睡和起床表现接近，两头一起抓更稳。");
+      else if (dg < 0) lines.push("短板在早睡，试着把上床时间提前 15 分钟。");
+      else lines.push("短板在早起，固定闹钟、别赖床会更有效。");
+      if (streak >= 2) lines.push("已连续 " + streak + " 天达标，习惯正在成形，别断。");
+      else lines.push("争取连续 3 天达标，小目标更容易坚持。");
+    }
+
+    // 动态计算总高度，杜绝大片留白
+    var NUM_H = 120, ANA_H = 250, GRID_H = 200, GAP = 28;
+    var y = 230;
+    y += GAP + NUM_H;
+    y += GAP + ANA_H;
+    y += GAP + GRID_H;
+    var SUG_TOP = 76, LINE_LH = 30, LINE_GAP = 14;
+    ctx.font = "16px sans-serif";
+    var sugLines = 0;
+    for (i = 0; i < lines.length; i++) {
+      sugLines += Math.max(1, Math.ceil(ctx.measureText(lines[i]).width / (INNER - 108)));
+    }
+    var SUG_H = SUG_TOP + 30 + sugLines * LINE_LH + Math.max(0, lines.length - 1) * LINE_GAP;
+    y += GAP + SUG_H;
+    var H = y + 96;
+    cv.height = H;
+    ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+
+    ctx.fillStyle = "#f5f7f4"; ctx.fillRect(0, 0, W, H);
+
+    // 封面
+    var g = ctx.createLinearGradient(0, 0, W, 230);
+    g.addColorStop(0, "#4a8f6a"); g.addColorStop(1, "#2f6d4c");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, 230);
+    ctx.fillStyle = "#e8f3ec";
+    ctx.beginPath(); ctx.arc(72, 80, 22, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(56, 92, 16, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(88, 92, 16, 0, Math.PI * 2); ctx.fill();
+    ctx.fillRect(68, 98, 8, 30);
+    ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    ctx.font = "bold 40px sans-serif"; ctx.fillText("早睡早起打卡总结", 116, 88);
+    ctx.font = "18px sans-serif"; ctx.fillStyle = "rgba(255,255,255,.82)";
+    ctx.fillText("每一次早睡，都是在为身体充电", 118, 132);
+    ctx.textAlign = "right"; ctx.fillText(todayKey(), W - 28, 34);
+    ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+
+    // 数字卡片
+    var cardY = 230 + GAP;
+    var cw = (INNER - 44) / 3;
+    var cards = [["累计打卡", n + " 天", "calendar"], ["累计达标", okCnt + " 天", "check"], ["当前连续", streak + " 天", "fire"]];
+    ctx.textAlign = "center";
+    for (var c = 0; c < 3; c++) {
+      var cx = PAD + c * (cw + 22);
+      ctx.fillStyle = "#fff"; rr(ctx, cx, cardY, cw, NUM_H, 16); ctx.fill();
+      shareIcon(ctx, cards[c][2], cx + cw - 40, cardY + 18, "#a9bdb0");
+      ctx.fillStyle = "#8a948e"; ctx.font = "18px sans-serif"; ctx.fillText(cards[c][0], cx + cw / 2, cardY + 42);
+      ctx.fillStyle = "#2b3330"; ctx.font = "bold 40px sans-serif"; ctx.fillText(cards[c][1], cx + cw / 2, cardY + 92);
+    }
+    ctx.textAlign = "left";
+
+    // 达标率 + 作息小结（左右分栏，文字不再溢出）
+    var anaY = cardY + NUM_H + GAP;
+    ctx.fillStyle = "#fff"; rr(ctx, PAD, anaY, INNER, ANA_H, 16); ctx.fill();
+    var ringCx = PAD + 118, ringCy = anaY + ANA_H / 2, rad = 72;
+    ctx.beginPath(); ctx.arc(ringCx, ringCy, rad, 0, Math.PI * 2);
+    ctx.strokeStyle = "#e3e9e4"; ctx.lineWidth = 18; ctx.stroke();
+    if (rate > 0) {
+      ctx.beginPath(); ctx.arc(ringCx, ringCy, rad, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * rate);
+      ctx.strokeStyle = "#3fa86b"; ctx.lineWidth = 18; ctx.lineCap = "round"; ctx.stroke();
+    }
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillStyle = "#2b3330"; ctx.font = "bold 34px sans-serif"; ctx.fillText(Math.round(rate * 100) + "%", ringCx, ringCy - 8);
+    ctx.fillStyle = "#8a948e"; ctx.font = "14px sans-serif"; ctx.fillText("达标率", ringCx, ringCy + 22);
+    ctx.textBaseline = "alphabetic";
+    ctx.strokeStyle = "#eef1ee"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(ringCx + 116, anaY + 34); ctx.lineTo(ringCx + 116, anaY + ANA_H - 34); ctx.stroke();
+    var tx = ringCx + 116 + 26, tw = W - PAD - tx - 24;
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#2b3330"; ctx.font = "bold 21px sans-serif"; ctx.fillText("作息小结", tx, anaY + 54);
+    ctx.font = "16px sans-serif"; ctx.fillStyle = "#5b675f";
+    var ty = anaY + 94;
+    ty = wrapTxt(ctx, "平均 " + fmtMin(avgS, true) + " 入睡、" + fmtMin(avgW, false) + " 起床", tx, ty, tw, 27);
+    ty = wrapTxt(ctx, "目标：夜里 00:45 前睡、9:30 前起", tx, ty + 4, tw, 27);
+    wrapTxt(ctx, "入睡达标 " + sOk + " 天 · 起床达标 " + wOk + " 天", tx, ty + 6, tw, 27);
+
+    // 最近 14 次打卡（两行各 7 个，不再超界）
+    var gridY = anaY + ANA_H + GAP;
+    ctx.fillStyle = "#fff"; rr(ctx, PAD, gridY, INNER, GRID_H, 16); ctx.fill();
+    ctx.fillStyle = "#2b3330"; ctx.font = "bold 21px sans-serif"; ctx.fillText("最近 14 次打卡", PAD + 20, gridY + 38);
+    var recent = rows.slice(-14);
+    var cellW = 56, cellH = 56, cellGap = 14;
+    var blockW = 7 * cellW + 6 * cellGap;
+    var gx0 = PAD + (INNER - blockW) / 2, gy0 = gridY + 60;
+    for (var q = 0; q < recent.length; q++) {
+      var rowIdx = Math.floor(q / 7), colIdx = q % 7;
+      var gx = gx0 + colIdx * (cellW + cellGap), gy = gy0 + rowIdx * (cellH + 12);
+      ctx.fillStyle = recent[q].ok ? "#3fa86b" : (recent[q].sok || recent[q].wok ? "#d98b4a" : "#e3e9e4");
+      rr(ctx, gx, gy, cellW, cellH, 10); ctx.fill();
+      if (recent[q].ok) {
+        ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.4; ctx.lineCap = "round"; ctx.lineJoin = "round";
+        ctx.beginPath(); ctx.moveTo(gx + 16, gy + 27); ctx.lineTo(gx + 25, gy + 36); ctx.lineTo(gx + 41, gy + 18); ctx.stroke();
+      }
+      ctx.fillStyle = "#fff"; ctx.font = "11px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(recent[q].key.slice(5), gx + cellW / 2, gy + cellH - 7);
+      ctx.textAlign = "left";
+    }
+
+    // 近期建议
+    var sugY = gridY + GRID_H + GAP;
+    ctx.fillStyle = "#fff"; rr(ctx, PAD, sugY, INNER, SUG_H, 16); ctx.fill();
+    ctx.fillStyle = "#2b3330"; ctx.font = "bold 21px sans-serif"; ctx.fillText("近期建议", PAD + 20, sugY + 44);
+    var sx = PAD + 24, sy = sugY + 76;
+    for (var t = 0; t < lines.length; t++) {
+      ctx.fillStyle = "#3fa86b"; ctx.beginPath(); ctx.arc(sx, sy - 5, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#5b675f"; ctx.font = "16px sans-serif";
+      sy = wrapTxt(ctx, lines[t], sx + 16, sy, INNER - 108, LINE_LH) + LINE_GAP;
+    }
+
+    ctx.textAlign = "center"; ctx.fillStyle = "#8a948e"; ctx.font = "15px sans-serif";
+    ctx.fillText("坚持早睡早起 · 做更好的自己", W / 2, H - 58);
+    ctx.fillText("生成于 " + todayKey(), W / 2, H - 30);
+    ctx.textAlign = "left";
+  }
+
+  document.getElementById("shareBtn").addEventListener("click", function () {
+    drawShareImage();
+    document.getElementById("shareMask").classList.add("show");
+  });
+  document.getElementById("shareClose").addEventListener("click", function () {
+    document.getElementById("shareMask").classList.remove("show");
+  });
+  document.getElementById("shareMask").addEventListener("click", function (ev) {
+    if (ev.target === this) this.classList.remove("show");
+  });
+  document.getElementById("shareDownload").addEventListener("click", function () {
+    try {
+      var url = document.getElementById("shareCanvas").toDataURL("image/png");
+      var a = document.createElement("a");
+      a.href = url; a.download = "早睡早起打卡_" + todayKey() + ".png";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    } catch (err) {
+      alert("保存失败，请长按图片保存：" + (err && err.message ? err.message : ""));
+    }
+  });
+
+  var now = new Date();
+  viewYear = now.getFullYear();
+  viewMonth = now.getMonth();
+  if (IS_LOCAL) {
+    var st = document.getElementById("dbStatus");
+    if (st) { st.textContent = "本地模式 · 数据保存在本机浏览器"; st.style.color = "#8a948e"; }
+  }
+  if (hasDb) {
+    refresh();
+  } else {
+    // SDK 不可用的兜底：只读本地旧数据，界面仍可用但不写入
+    var raw;
+    try { raw = localStorage.getItem(LEGACY_KEY); } catch (e) {}
+    var old = {};
+    try { old = raw ? JSON.parse(raw) : {}; } catch (e) {}
+    for (var kk in old) {
+      if (Object.prototype.hasOwnProperty.call(old, kk)) {
+        records[kk] = { sleep: old[kk].sleep || "", wake: old[kk].wake || "" };
+      }
+    }
+    render();
+  }
+})();
+  </script>
+</body>
+</html>
